@@ -344,6 +344,9 @@ export default async function Home() {
               <CheckoutButton plan='lifetime' className='mt-auto pt-10'>
                 Get lifetime access for {formatUsd(tier.price)}
               </CheckoutButton>
+              <p className='mt-3 text-center text-sm text-slate'>
+                Instant access to every clip. All sales are final, no refunds.
+              </p>
             </div>
           </div>
 
@@ -408,6 +411,7 @@ export default async function Home() {
                     >
                       Start {p.hooksPerWeek} a week for ${p.price}/mo
                     </CheckoutButton>
+                    <p className='mt-3 text-center text-sm text-slate'>Cancel any time. No refunds on billed periods.</p>
                   </div>
                 );
               })}
@@ -573,6 +577,10 @@ const FAQ: [string, string][] = [
     )}, and everyone after pays ${formatUsd(
       LIFETIME_TIERS[2].price
     )}. The spot counter on this page is live.`,
+  ],
+  [
+    'Can I get a refund?',
+    'No. It’s a digital product: the moment you pay, every clip is unlocked and ready to download, so all sales are final. Weekly plans can be cancelled any time to stop the next charge, but the current period isn’t refunded. If something went wrong with a payment, like a double charge, email us and we’ll sort it out.',
   ],
   [
     'How do the weekly plans work?',

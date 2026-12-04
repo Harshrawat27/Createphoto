@@ -58,6 +58,27 @@ export default function TermsPage() {
           ),
         },
         {
+          heading: 'No refunds',
+          body: (
+            <>
+              <p>
+                PicLore is a digital product. As soon as your payment goes through, you get instant access to every
+                clip and can download them all. Because of that, all sales are final and we don’t offer refunds on the
+                lifetime pack or on weekly plans, including partly used billing periods.
+              </p>
+              <p>
+                By completing a purchase you ask for immediate access to the clips and agree that you lose any right to
+                cancel or withdraw from the purchase once access is given.
+              </p>
+              <p>
+                You can cancel a weekly plan at any time to stop future charges; you keep access until the end of the
+                period you paid for. If you were charged twice by mistake, or can’t access what you paid for, email us
+                and we’ll fix it. Nothing here limits rights you have under the law that can’t be waived.
+              </p>
+            </>
+          ),
+        },
+        {
           heading: 'Availability',
           body: (
             <p>
