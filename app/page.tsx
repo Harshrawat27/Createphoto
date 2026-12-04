@@ -99,9 +99,11 @@ export default async function Home() {
         className='relative overflow-hidden'
         style={{ background: 'radial-gradient(60% 45% at 50% 100%, rgba(254,44,85,0.22), transparent 70%)' }}
       >
-        <div className='mx-auto flex max-w-3xl flex-col items-center px-5 pt-16 text-center md:pt-24'>
-          <h1 className='font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] md:text-[72px]'>
-            Your app is fine. Your first two seconds aren&apos;t.
+        <div className='mx-auto flex max-w-6xl flex-col items-center px-5 pt-16 text-center md:pt-24'>
+          <h1 className='font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] md:text-[60px] lg:text-[72px]'>
+            Your app is fine.{' '}
+            <br className='hidden md:block' />
+            Your first two seconds aren&apos;t.
           </h1>
           <p className='mt-6 max-w-[36rem] text-lg leading-relaxed text-slate'>
             {count} silent reaction hooks, remade from TikTok videos that
