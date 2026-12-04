@@ -23,11 +23,13 @@ export function CheckoutButton({
   children,
   variant = 'primary',
   className,
+  note,
 }: {
   plan: Plan;
   children: React.ReactNode;
   variant?: 'primary' | 'dark' | 'outline';
   className?: string;
+  note?: string | null;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -60,6 +62,7 @@ export function CheckoutButton({
       >
         {loading ? 'Opening checkout…' : children}
       </button>
+      {note && <p className='text-center text-[13px] text-slate'>{note}</p>}
       {error && (
         <p role='alert' className='text-sm text-alert'>
           {error}

@@ -22,9 +22,21 @@ def probe(path):
     return s["width"], s["height"], float(j["format"]["duration"])
 
 files = sorted(f for f in glob.glob(os.path.join(SRC, "*.mp4")) if not re.search(r"\(\d+\)\.mp4$", f))
+
+# Keep slugs stable across runs: a source file keeps the slug it got before,
+# and new files get the next free number. Re-running never renames a clip.
+manifest_path = os.path.join(OUT, "manifest.json")
+old = json.load(open(manifest_path)) if os.path.exists(manifest_path) else []
+slug_of = {m["source"]: m["slug"] for m in old}
+next_n = max([int(m["slug"].split("-")[1]) for m in old] or [0]) + 1
 manifest = []
 for i, f in enumerate(files, 1):
-    slug = f"hook-{i:03d}"
+    src_name = os.path.basename(f)
+    if src_name in slug_of:
+        slug = slug_of[src_name]
+    else:
+        slug = f"hook-{next_n:03d}"
+        next_n += 1
     w, h, dur = probe(f)
     nw = min(720, w); nh = int(round(h * nw / w / 2) * 2); nw -= nw % 2
     pv = os.path.join(OUT, "preview", slug + ".mp4")
@@ -48,5 +60,6 @@ for i, f in enumerate(files, 1):
                      "duration": round(dur, 2), "bytes": os.path.getsize(og)})
     print(f"[{i}/{len(files)}] {slug}", flush=True)
 
-json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), indent=2)
+manifest.sort(key=lambda m: m["slug"])
+json.dump(manifest, open(manifest_path, "w"), indent=2)
 print("DONE", len(manifest))

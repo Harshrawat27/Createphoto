@@ -69,3 +69,14 @@ export function isEarlyPricing(now = new Date()) {
 }
 
 export const formatUsd = (n: number) => `$${n % 1 === 0 ? n : n.toFixed(2)}`;
+
+// Lifetime pack promise: 100 clips, delivered in two halves.
+export const PACK_TOTAL = 100;
+export const PACK_COMPLETE_BY = new Date('2026-12-11T23:59:59+05:30');
+export const PACK_COMPLETE_LABEL = 'Dec 11';
+
+/** Short line shown under buy buttons while the pack is still filling up. */
+export function packDeliveryNote(delivered: number, now = new Date()) {
+  if (delivered >= PACK_TOTAL || now > PACK_COMPLETE_BY) return null;
+  return `${delivered} today · ${PACK_TOTAL - delivered} more by ${PACK_COMPLETE_LABEL}`;
+}

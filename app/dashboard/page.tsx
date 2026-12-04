@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma';
 import { getAuthenticatedUser } from '@/lib/get-user';
 import { allowedAccess, getLifetimeTierState, getStoreUser } from '@/lib/store';
 import { signOriginal } from '@/lib/r2';
-import { SUBSCRIPTION_PLANS, formatUsd } from '@/lib/pricing';
+import { PACK_COMPLETE_BY, PACK_COMPLETE_LABEL, PACK_TOTAL, SUBSCRIPTION_PLANS, formatUsd } from '@/lib/pricing';
 import { CheckoutButton } from '@/components/store/CheckoutButton';
 import { AutoCheckout } from '@/components/store/AutoCheckout';
 import { LibraryClip } from '@/components/store/LibraryClip';
@@ -46,6 +46,8 @@ export default async function DashboardPage({
       })
   );
   const unlockedCount = items.filter((i) => !i.locked).length;
+  const packDelivered = videos.filter((v) => v.access === 'LIFETIME').length;
+  const packFilling = packDelivered < PACK_TOTAL && new Date() <= PACK_COMPLETE_BY;
 
   return (
     <div>
@@ -74,6 +76,17 @@ export default async function DashboardPage({
           </CheckoutButton>
         )}
       </div>
+
+      {packFilling && (
+        <div className='mt-8 max-w-md'>
+          <div className='h-2 overflow-hidden rounded-full bg-white/10'>
+            <div className='h-full rounded-full bg-alert' style={{ width: `${(packDelivered / PACK_TOTAL) * 100}%` }} />
+          </div>
+          <p className='mt-2 text-sm text-slate'>
+            {packDelivered} of {PACK_TOTAL} delivered, the rest by {PACK_COMPLETE_LABEL}
+          </p>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <p className='mt-10 rounded-xl border border-dashed border-line p-10 text-center text-slate'>

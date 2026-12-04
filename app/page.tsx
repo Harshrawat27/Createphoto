@@ -5,8 +5,11 @@ import {
   EARLY_PRICING_ENDS,
   LIFETIME_TIERS,
   SUBSCRIPTION_PLANS,
+  PACK_COMPLETE_LABEL,
+  PACK_TOTAL,
   formatUsd,
   getTierState,
+  packDeliveryNote,
   isEarlyPricing,
 } from '@/lib/pricing';
 import { CheckoutButton } from '@/components/store/CheckoutButton';
@@ -52,7 +55,9 @@ export default async function Home() {
     poster: v.posterUrl,
     duration: v.duration,
   }));
-  const count = clips.length || 44;
+  const delivered = clips.length;
+  const count = PACK_TOTAL;
+  const note = packDeliveryNote(delivered);
   const heroClips = clips.slice(0, 3);
   const { tier, seatsLeftInTier, nextTier } = tierState;
   const early = isEarlyPricing();
@@ -107,17 +112,17 @@ export default async function Home() {
           </h1>
           <p className='mt-5 max-w-[38rem] text-lg leading-relaxed text-slate'>
             {count} silent reaction hooks, remade from TikTok videos that
-            already went viral. Put one in front of your app demo, add a
+            already went viral{note ? `: ${delivered} ready today, the rest by ${PACK_COMPLETE_LABEL}` : ''}. Put one in front of your app demo, add a
             trending sound, and post. Viewers stop scrolling, and your app gets
             seen.
           </p>
-          <div className='mt-7 flex flex-col items-center gap-4 sm:flex-row'>
-            <CheckoutButton plan='lifetime'>
-              Get all {count} clips for {formatUsd(tier.price)}
+          <div className='mt-7 flex flex-col items-center gap-4 sm:flex-row sm:items-start'>
+            <CheckoutButton plan='lifetime' note={note}>
+              Get {count} clips for {formatUsd(tier.price)}
             </CheckoutButton>
             <a
               href='#clips'
-              className='text-[15px] font-semibold text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white'
+              className='text-[15px] font-semibold text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white sm:inline-flex sm:h-13 sm:items-center'
             >
               Watch the previews
             </a>
@@ -231,15 +236,16 @@ export default async function Home() {
         <div className='mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 md:flex-row md:items-end'>
           <div>
             <h2 className='font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
-              Every clip in the pack
+              {note ? `The first ${delivered} clips` : 'Every clip in the pack'}
             </h2>
             <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
+              {note && `${count - delivered} more join the pack by ${PACK_COMPLETE_LABEL}, at no extra cost. `}
               These are watermarked previews. Your download is the clean,
               full-quality vertical MP4, with no sound so you can add any
               trending audio.
             </p>
           </div>
-          <CheckoutButton plan='lifetime' variant='dark'>
+          <CheckoutButton plan='lifetime' variant='dark' note={note}>
             Unlock all {count} for {formatUsd(tier.price)}
           </CheckoutButton>
         </div>
@@ -334,8 +340,8 @@ export default async function Home() {
 
                   {live ? (
                     <>
-                      <CheckoutButton plan='lifetime' className='mt-auto pt-8'>
-                        Get lifetime access for {formatUsd(t.price)}
+                      <CheckoutButton plan='lifetime' className='mt-auto pt-8 [&_p]:text-black/60' note={note}>
+                        Get {count} clips for {formatUsd(t.price)}
                       </CheckoutButton>
                       <p className='mt-3 text-center text-xs text-black/55'>
                         Instant access to every clip. All sales are final, no refunds.
@@ -450,9 +456,11 @@ export default async function Home() {
           <h2 className='max-w-xl font-display text-[34px] font-extrabold leading-tight tracking-[-0.02em] md:text-[44px]'>
             Your next hook is already filmed.
           </h2>
-          <CheckoutButton plan='lifetime' variant='dark'>
-            Get all {count} clips for {formatUsd(tier.price)}
-          </CheckoutButton>
+          <div className='[&_p]:text-white/80'>
+            <CheckoutButton plan='lifetime' variant='dark' note={note}>
+              Get {count} clips for {formatUsd(tier.price)}
+            </CheckoutButton>
+          </div>
         </div>
       </section>
 
@@ -558,6 +566,10 @@ const FAQ: [string, string][] = [
   [
     'What exactly do I get?',
     'Short vertical reaction clips (about 3–10 seconds each) that you put at the start of your TikTok or Reels posts, right before you show your app. After paying you download the clean, full-quality MP4s from your dashboard.',
+  ],
+  [
+    `When do I get all ${PACK_TOTAL}?`,
+    `Half the pack is ready to download the moment you pay. The rest is added to your dashboard by ${PACK_COMPLETE_LABEL}, automatically and at no extra cost.`,
   ],
   [
     'Are these real people?',
