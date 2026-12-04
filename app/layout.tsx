@@ -1,72 +1,40 @@
 import type { Metadata } from 'next';
-import { Instrument_Serif, JetBrains_Mono, Inria_Sans } from 'next/font/google';
+import { Bricolage_Grotesque, Figtree } from 'next/font/google';
 import './globals.css';
-import { ThemeProvider } from '@/components/ThemeProvider';
 import { Analytics } from '@vercel/analytics/next';
 
-const instrumentSerif = Instrument_Serif({
-  variable: '--font-instrument-serif',
+const display = Bricolage_Grotesque({
+  variable: '--font-display',
   subsets: ['latin'],
-  weight: ['400'],
+  weight: ['600', '700', '800'],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: '--font-jetbrains-mono',
+const body = Figtree({
+  variable: '--font-body',
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
+  weight: ['400', '500', '600', '700'],
 });
 
-const inriaSans = Inria_Sans({
-  variable: '--font-inria-sans',
-  subsets: ['latin'],
-  weight: ['400'],
-});
+const title = 'PicLore: viral reaction hooks for TikTok app marketing';
+const description =
+  'Silent reaction hooks remade from TikTok videos that already went viral. Put one before your app demo, add a trending sound, post.';
 
 export const metadata: Metadata = {
-  title: 'PicLoreAI - AI Photo Model Generator',
-  description:
-    'Upload your selfies, create personalized AI models, and generate stunning photos with AI',
-  icons: {
-    icon: '/logo.png',
-    apple: '/logo.png',
-  },
-  openGraph: {
-    title: 'PicLoreAI - AI Photo Model Generator',
-    description:
-      'Upload your selfies, create personalized AI models, and generate stunning photos with AI',
-    images: ['/og-image-picloreai.png'],
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'PicLoreAI - AI Photo Model Generator',
-    description:
-      'Upload your selfies, create personalized AI models, and generate stunning photos with AI',
-    images: ['/og-image-picloreai.png'],
-  },
-  verification: {
-    google: 'xQnRBkS7E_WPnRSys4-YqAsUNkE7U1P78_7SrsB7Fro',
-  },
+  metadataBase: new URL('https://www.picloreai.com'),
+  title,
+  description,
+  icons: { icon: '/logo.png', apple: '/logo.png' },
+  openGraph: { title, description, type: 'website' },
+  twitter: { card: 'summary_large_image', title, description },
+  verification: { google: 'xQnRBkS7E_WPnRSys4-YqAsUNkE7U1P78_7SrsB7Fro' },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang='en' suppressHydrationWarning>
-      <body
-        className={`${instrumentSerif.variable} ${jetbrainsMono.variable} ${inriaSans.variable} antialiased`}
-      >
-        <ThemeProvider
-          defaultTheme='dark'
-          attribute='class'
-          enableSystem={false}
-        >
-          {children}
-          <Analytics />
-        </ThemeProvider>
+    <html lang='en'>
+      <body className={`${display.variable} ${body.variable} antialiased`}>
+        {children}
+        <Analytics />
       </body>
     </html>
   );

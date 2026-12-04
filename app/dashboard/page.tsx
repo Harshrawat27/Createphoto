@@ -1,156 +1,110 @@
-'use client';
+import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import prisma from '@/lib/prisma';
+import { getAuthenticatedUser } from '@/lib/get-user';
+import { allowedAccess, getLifetimeTierState, getStoreUser } from '@/lib/store';
+import { signOriginal } from '@/lib/r2';
+import { SUBSCRIPTION_PLANS, formatUsd } from '@/lib/pricing';
+import { CheckoutButton } from '@/components/store/CheckoutButton';
+import { AutoCheckout } from '@/components/store/AutoCheckout';
+import { LibraryClip } from '@/components/store/LibraryClip';
 
-import Link from 'next/link';
-import { PlusCircle, Sparkles, User, ArrowRight } from 'lucide-react';
-import { CreditsDisplay } from '@/components/dashboard/CreditsDisplay';
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
+export const dynamic = 'force-dynamic';
 
-interface Model {
-  id: string;
-  name: string;
-  status: string;
-}
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ payment?: string }>;
+}) {
+  const authUser = await getAuthenticatedUser();
+  if (!authUser) redirect('/login');
+  const user = await getStoreUser(authUser.id);
+  if (!user) redirect('/login');
 
-interface Generation {
-  id: string;
-  imageUrl: string;
-  prompt: string;
-  createdAt: string;
-}
+  const { payment } = await searchParams;
+  const allowed = allowedAccess(user);
+  const hasAccess = allowed.length > 0;
+  const [videos, tierState] = await Promise.all([
+    prisma.video.findMany({ orderBy: [{ createdAt: 'desc' }, { sortOrder: 'asc' }] }),
+    getLifetimeTierState(),
+  ]);
 
-interface DashboardData {
-  activeModel: Model | null;
-  totalGenerations: number;
-  recentGenerations: Generation[];
-}
-
-export default function DashboardPage() {
-  const [dashboardData, setDashboardData] = useState<DashboardData>({
-    activeModel: null,
-    totalGenerations: 0,
-    recentGenerations: [],
-  });
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, []);
-
-  const fetchDashboardData = async () => {
-    try {
-      const response = await fetch('/api/dashboard');
-      if (response.ok) {
-        const data = await response.json();
-        setDashboardData(data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Unlocked clips play the clean file (1-hour signed link); locked ones show the watermarked preview.
+  const items = await Promise.all(
+    videos
+      .filter((v) => hasAccess || v.access === 'LIFETIME')
+      .map(async (v) => {
+        const unlocked = allowed.includes(v.access);
+        return {
+          slug: v.slug,
+          title: v.title,
+          poster: v.posterUrl,
+          duration: v.duration,
+          locked: !unlocked,
+          src: unlocked ? await signOriginal(v.originalKey, { expiresIn: 3600 }) : v.previewUrl,
+        };
+      })
+  );
+  const unlockedCount = items.filter((i) => !i.locked).length;
 
   return (
-    <div className='p-8 max-w-7xl mx-auto space-y-8'>
-      <div className='flex flex-col md:flex-row justify-between items-start md:items-center gap-4'>
+    <div>
+      <Suspense>
+        <AutoCheckout />
+      </Suspense>
+
+      {payment === 'success' && !hasAccess && (
+        <p className='mb-6 rounded-xl bg-paper p-4 text-slate'>
+          Payment received. Your library unlocks as soon as the payment confirms, usually within a minute. Refresh this page.
+        </p>
+      )}
+
+      <div className='flex flex-col justify-between gap-6 md:flex-row md:items-end'>
         <div>
-          <h1 className='text-3xl font-heading font-bold'>Welcome back!</h1>
-          <CreditsDisplay variant='full' />
+          <h1 className='font-display text-[34px] font-bold tracking-[-0.02em]'>Your library</h1>
+          <p className='mt-2 text-slate'>
+            {hasAccess
+              ? `${unlockedCount} clips ready to download. Hover to preview, click Download for the clean MP4.`
+              : 'These are watermarked previews. Unlock the pack to download the clean files.'}
+          </p>
         </div>
-        <Link href='/dashboard/create'>
-          <button className='bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors button-highlighted-shadow'>
-            <PlusCircle className='w-5 h-5' />
-            Create New Image
-          </button>
-        </Link>
+        {!hasAccess && (
+          <CheckoutButton plan='lifetime'>
+            Unlock all for {formatUsd(tierState.tier.price)}
+          </CheckoutButton>
+        )}
       </div>
 
-      <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
-        {/* Quick Stat Cards */}
-        <div className='p-6 rounded-xl border border-border bg-card shadow-sm hover:shadow-md transition-shadow'>
-          <div className='flex items-center gap-4 mb-4'>
-            <div className='p-3 rounded-lg bg-blue-500/10 text-blue-500'>
-              <User className='w-6 h-6' />
-            </div>
-            <div>
-              <h3 className='font-bold'>Active Model</h3>
-              {isLoading ? (
-                <div className='h-5 w-32 bg-secondary/20 animate-pulse rounded' />
-              ) : (
-                <p className='text-sm text-muted-foreground'>
-                  {dashboardData.activeModel
-                    ? dashboardData.activeModel.name
-                    : 'No model yet'}
-                </p>
-              )}
-            </div>
+      {items.length === 0 ? (
+        <p className='mt-10 rounded-xl border border-dashed border-line p-10 text-center text-slate'>
+          No clips yet. New hooks show up here as soon as they’re added.
+        </p>
+      ) : (
+        <ul className='mt-10 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6'>
+          {items.map((item) => (
+            <LibraryClip key={item.slug} {...item} />
+          ))}
+        </ul>
+      )}
+
+      {user.plan !== 'ULTRA' && (
+        <section id='upgrade' className='mt-20 rounded-2xl border border-line bg-paper p-8'>
+          <h2 className='font-display text-2xl font-bold'>Get new trending hooks every week</h2>
+          <p className='mt-2 max-w-xl text-slate'>
+            Weekly plans add freshly remade reactions to this library and include the full lifetime pack.
+          </p>
+          <div className='mt-6 flex flex-wrap gap-3'>
+            {user.plan !== 'PRO' && (
+              <CheckoutButton plan='pro' variant='outline'>
+                {SUBSCRIPTION_PLANS.PRO.hooksPerWeek} a week for ${SUBSCRIPTION_PLANS.PRO.price}/mo
+              </CheckoutButton>
+            )}
+            <CheckoutButton plan='ultra' variant='dark'>
+              {SUBSCRIPTION_PLANS.ULTRA.hooksPerWeek} a week for ${SUBSCRIPTION_PLANS.ULTRA.price}/mo
+            </CheckoutButton>
           </div>
-          <Link
-            href='/dashboard/models'
-            className='text-sm text-primary hover:underline flex items-center gap-1'
-          >
-            Manage Models <ArrowRight className='w-4 h-4' />
-          </Link>
-        </div>
-
-        <div className='p-6 rounded-xl border border-border bg-card shadow-sm hover:shadow-md transition-shadow'>
-          <div className='flex items-center gap-4 mb-4'>
-            <div className='p-3 rounded-lg bg-purple-500/10 text-purple-500'>
-              <Sparkles className='w-6 h-6' />
-            </div>
-            <div>
-              <h3 className='font-bold'>Total Generations</h3>
-              {isLoading ? (
-                <div className='h-5 w-24 bg-secondary/20 animate-pulse rounded' />
-              ) : (
-                <p className='text-sm text-muted-foreground'>
-                  {dashboardData.totalGenerations} Images
-                </p>
-              )}
-            </div>
-          </div>
-          <Link
-            href='/dashboard/gallery'
-            className='text-sm text-primary hover:underline flex items-center gap-1'
-          >
-            View Gallery <ArrowRight className='w-4 h-4' />
-          </Link>
-        </div>
-      </div>
-
-      <div>
-        <h2 className='text-xl font-bold mb-4'>Recent Creations</h2>
-        <div className='grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4'>
-          {isLoading ? (
-            [1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className='aspect-2/3 rounded-lg bg-secondary/20 animate-pulse'
-              />
-            ))
-          ) : dashboardData.recentGenerations.length > 0 ? (
-            dashboardData.recentGenerations.map((generation) => (
-              <Link
-                key={generation.id}
-                href={`/dashboard/gallery`}
-                className='group relative aspect-2/3 rounded-lg overflow-hidden hover:ring-2 hover:ring-primary transition-all'
-              >
-                <Image
-                  src={generation.imageUrl}
-                  alt={generation.prompt}
-                  fill
-                  className='object-cover group-hover:scale-105 transition-transform'
-                />
-              </Link>
-            ))
-          ) : (
-            <div className='col-span-full text-center py-12 text-muted-foreground'>
-              No generations yet. Start creating!
-            </div>
-          )}
-        </div>
-      </div>
+        </section>
+      )}
     </div>
   );
 }

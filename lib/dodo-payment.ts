@@ -10,26 +10,20 @@ const client = new DodoPayments({
 
 export const createCheckoutSession = async (
   productId: string,
-  userEmail: string,
-  userId: string,
-  userName?: string
+  user: { id: string; email: string; name?: string },
+  extraMetadata: Record<string, string> = {}
 ) => {
-  const checkoutSession = await client.checkoutSessions.create({
+  return client.checkoutSessions.create({
     product_cart: [{ product_id: productId, quantity: 1 }],
     customer: {
-      email: userEmail,
-      ...(userName && { name: userName }),
+      email: user.email,
+      ...(user.name && { name: user.name }),
     },
-    metadata: {
-      userId: userId,
-      productId: productId,
-    },
+    metadata: { userId: user.id, productId, ...extraMetadata },
     ...(process.env.NEXT_PUBLIC_APP_URL && {
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/create?payment=success`,
+      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard?payment=success`,
     }),
   });
-
-  return checkoutSession;
 };
 
 export { client as dodoClient };

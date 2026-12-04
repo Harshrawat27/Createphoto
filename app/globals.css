@@ -1,22 +1,17 @@
 @import 'tailwindcss';
-@plugin "@tailwindcss/typography";
 @import 'tw-animate-css';
 
-/* Custom variant for dark mode */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Font Families */
-  --font-sans: var(--font-jetbrains-mono);
-  --font-heading: var(--font-instrument-serif);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-second: var(--font-inria-sans);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
 
-  /* Color system */
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -28,81 +23,64 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
 
-  /* Border radius */
-  --radius: 0.5rem;
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: calc(var(--radius) - 1px);
+  /* Store palette */
+  --color-mist: #eceef3;
+  --color-paper: #ffffff;
+  --color-ink: #1b1d2a;
+  --color-slate: #5d6273;
+  --color-line: #d8dbe3;
+  --color-alert: #fe2c55; /* TikTok notification pink, straight from the proof screenshots */
+  --color-alert-deep: #d9133d;
+  --color-graph: #2f6bff; /* analytics graph blue */
+
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #09090b;
-
-  --primary: #ee575a; /* Indigo 600 */
+  --background: #eceef3;
+  --foreground: #1b1d2a;
+  --primary: #fe2c55;
   --primary-foreground: #ffffff;
-
-  --secondary: #f4f4f5; /* Zinc 100 */
-  --secondary-foreground: #18181b;
-
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a; /* Zinc 500 */
-
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-
+  --secondary: #ffffff;
+  --secondary-foreground: #1b1d2a;
+  --muted: #e2e5ec;
+  --muted-foreground: #5d6273;
+  --accent: #e2e5ec;
+  --accent-foreground: #1b1d2a;
   --card: #ffffff;
-  --card-foreground: #09090b;
-
-  --border: #e4e4e7; /* Zinc 200 */
-  --ring: #ee575a;
-}
-
-/* Dark mode colors */
-.dark {
-  --background: #020617; /* Slate 950 - slightly colored black */
-  --foreground: #f8fafc;
-
-  --primary: #ee575a; /* Indigo 500 */
-  --primary-foreground: #ffffff;
-
-  --secondary: #1e293b; /* Slate 800 */
-  --secondary-foreground: #f8fafc;
-
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8; /* Slate 400 */
-
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
-
-  --card: #0f172a; /* Slate 900 */
-  --card-foreground: #f8fafc;
-
-  --border: #1e293b;
-  --ring: #ee575a;
+  --card-foreground: #1b1d2a;
+  --border: #d8dbe3;
+  --ring: #2f6bff;
 }
 
 @layer base {
   * {
     @apply border-border;
   }
-
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: 'ss01';
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-/* Custom utility classes */
-.button-highlighted-shadow {
-  @apply shadow-[inset_0px_1.5px_0px_rgba(255,255,255,0.15)];
+/* Notification bubble pop-in on the hero (the page's one orchestrated motion) */
+@keyframes bubble-in {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  70% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-.scroll-bar-hidden::-webkit-scrollbar {
-  display: none;
+.bubble-in {
+  opacity: 0;
+  animation: bubble-in 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
 }
-
-.scroll-bar-hidden {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+@media (prefers-reduced-motion: reduce) {
+  .bubble-in { animation: none; opacity: 1; }
 }

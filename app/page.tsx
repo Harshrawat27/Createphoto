@@ -1,328 +1,457 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { Navbar } from '@/components/landing/Navbar';
-import { HowItWorks } from '@/components/landing/HowItWorks';
-import { Pricing } from '@/components/landing/Pricing';
-import { Footer } from '@/components/landing/Footer';
-import {
-  Sparkles,
-  ArrowRight,
-  Check,
-  Zap,
-  Shield,
-  Clock,
-  Star,
-} from 'lucide-react';
 import prisma from '@/lib/prisma';
+import { getLifetimeTierState } from '@/lib/store';
+import {
+  EARLY_PRICING_ENDS,
+  LIFETIME_TIERS,
+  SUBSCRIPTION_PLANS,
+  formatUsd,
+  getTierState,
+  isEarlyPricing,
+} from '@/lib/pricing';
+import { CheckoutButton } from '@/components/store/CheckoutButton';
+import { NotificationBubble } from '@/components/store/NotificationBubble';
+import { AutoClip, ClipGrid, type Clip } from '@/components/store/ClipGrid';
+import { Countdown } from '@/components/store/Countdown';
+import { Logo } from '@/components/store/Logo';
 
-async function getLatestTemplates() {
-  const templates = await prisma.photoTemplate.findMany({
-    select: {
-      id: true,
-      slug: true,
-      imageUrl: true,
-      heading: true,
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 30,
-  });
-  return templates;
+export const revalidate = 60;
+
+// Real inbox notifications from posting these hooks (see /public/proof).
+const NOTIFICATIONS = [
+  { comments: 21, likes: 125, followers: 10 },
+  { comments: 8, likes: 113, followers: 6 },
+  { likes: 67, followers: 7 },
+  { comments: 6, likes: 65, followers: 1 },
+  { comments: 2, likes: 34, followers: 2 },
+  { comments: 1, likes: 24, followers: 3 },
+];
+
+async function getData() {
+  try {
+    const [videos, tierState] = await Promise.all([
+      prisma.video.findMany({ where: { access: 'LIFETIME' }, orderBy: { sortOrder: 'asc' } }),
+      getLifetimeTierState(),
+    ]);
+    return { videos, tierState };
+  } catch (e) {
+    console.error('Landing data failed', e);
+    return { videos: [], tierState: getTierState(0) };
+  }
 }
 
 export default async function Home() {
-  const templates = await getLatestTemplates();
-
-  // Split templates for different sections
-  const heroTemplates = templates.slice(0, 8);
-  const galleryTemplates = templates.slice(0, 24);
+  const { videos, tierState } = await getData();
+  const clips: Clip[] = videos.map((v) => ({
+    slug: v.slug,
+    title: v.title,
+    src: v.previewUrl,
+    poster: v.posterUrl,
+    duration: v.duration,
+  }));
+  const count = clips.length || 44;
+  const heroClips = clips.slice(0, 3);
+  const { tier, seatsLeftInTier, nextTier } = tierState;
+  const early = isEarlyPricing();
 
   return (
-    <div className='min-h-screen bg-background text-foreground flex flex-col'>
-      <Navbar />
-      <main className='flex-1 w-full'>
-        {/* Hero Section */}
-        <section className='relative overflow-hidden'>
-          {/* Background gradients */}
-          <div className='absolute -top-40 -right-40 w-96 h-96 bg-primary/20 rounded-full blur-3xl opacity-50' />
-          <div className='absolute top-20 -left-20 w-72 h-72 bg-blue-500/20 rounded-full blur-3xl opacity-50' />
-
-          <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12 md:pt-24 md:pb-16'>
-            <div className='grid lg:grid-cols-2 gap-12 items-center'>
-              {/* Left: Text Content */}
-              <div className='space-y-8'>
-                <div className='inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-sm font-medium text-primary'>
-                  <Zap className='w-4 h-4' />
-                  <span>AI-Powered Photo Generation</span>
-                </div>
-
-                <h1 className='text-4xl md:text-5xl lg:text-6xl font-heading font-bold tracking-tight text-foreground leading-tight'>
-                  Professional Photos
-                  <br />
-                  <span className='text-primary'>Without a Photoshoot</span>
-                </h1>
-
-                <p className='text-lg text-muted-foreground leading-relaxed max-w-lg'>
-                  Upload a few selfies, get hundreds of stunning professional
-                  photos. Perfect for LinkedIn, dating profiles, social media,
-                  and more.
-                </p>
-
-                {/* Trust Indicators */}
-                <div className='flex flex-wrap gap-6 text-sm text-muted-foreground'>
-                  <div className='flex items-center gap-2'>
-                    <Check className='w-5 h-5 text-green-500' />
-                    <span>Ready in 30 seconds</span>
-                  </div>
-                  <div className='flex items-center gap-2'>
-                    <Check className='w-5 h-5 text-green-500' />
-                    <span>100+ styles available</span>
-                  </div>
-                  <div className='flex items-center gap-2'>
-                    <Check className='w-5 h-5 text-green-500' />
-                    <span>No subscription required</span>
-                  </div>
-                </div>
-
-                {/* CTA Buttons */}
-                <div className='flex flex-col sm:flex-row gap-4'>
-                  <Link
-                    href='/dashboard'
-                    className='flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-4 rounded-xl text-lg font-bold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5'
-                  >
-                    <Sparkles className='w-5 h-5' />
-                    Create Your Photos
-                  </Link>
-                  <Link
-                    href='/photos'
-                    className='flex items-center justify-center gap-2 bg-secondary text-secondary-foreground hover:bg-secondary/80 px-8 py-4 rounded-xl text-lg font-medium transition-colors'
-                  >
-                    Browse Templates
-                    <ArrowRight className='w-5 h-5' />
-                  </Link>
-                </div>
-
-                {/* Social Proof */}
-                <div className='flex items-center gap-4 pt-4'>
-                  <div className='flex -space-x-2'>
-                    {[
-                      'https://pub-dae4dc46f1b149f981bfbd413762b534.r2.dev/models/1769858631603-image%2041.png',
-                      'https://pub-dae4dc46f1b149f981bfbd413762b534.r2.dev/models/1767872008404-ChatGPT%20Image%20Jan%208,%202026,%2004_58_52%20PM.png',
-                      'https://pub-dae4dc46f1b149f981bfbd413762b534.r2.dev/models/1769846887851-fitness%20model%20just%20face.png',
-                      'https://pub-dae4dc46f1b149f981bfbd413762b534.r2.dev/models/1769024030811-image%209.png',
-                    ].map((src, i) => (
-                      <Image
-                        key={i}
-                        src={src}
-                        alt={`User ${i + 1}`}
-                        width={40}
-                        height={40}
-                        className='w-10 h-10 rounded-full object-cover border-2 border-background'
-                      />
-                    ))}
-                  </div>
-                  <div className='text-sm'>
-                    <div className='flex items-center gap-1 text-yellow-500'>
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <Star key={i} className='w-4 h-4 fill-current' />
-                      ))}
-                    </div>
-                    <p className='text-muted-foreground'>
-                      Loved by 100+ creators
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right: Image Gallery Grid */}
-              <div className='relative'>
-                <div className='grid grid-cols-3 gap-3 md:gap-4'>
-                  {heroTemplates.slice(0, 6).map((template, index) => (
-                    <Link
-                      key={template.id}
-                      href={`/photos/${template.slug}`}
-                      className={`group relative rounded-2xl overflow-hidden shadow-lg transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 hover:z-10 ${
-                        index === 1 || index === 4 ? 'mt-6' : ''
-                      }`}
-                    >
-                      <div className='aspect-[3/4]'>
-                        <Image
-                          src={template.imageUrl}
-                          alt={template.heading}
-                          fill
-                          className='object-cover transition-transform duration-300 group-hover:scale-105'
-                        />
-                      </div>
-                      <div className='absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity' />
-                    </Link>
-                  ))}
-                </div>
-
-                {/* Floating Badge */}
-                <div className='absolute -bottom-4 -left-4 bg-background border border-border rounded-xl px-4 py-3 shadow-xl'>
-                  <div className='flex items-center gap-3'>
-                    <div className='w-12 h-12 rounded-lg bg-green-500/10 flex items-center justify-center'>
-                      <Zap className='w-6 h-6 text-green-500' />
-                    </div>
-                    <div>
-                      <p className='font-bold'>30 Seconds</p>
-                      <p className='text-sm text-muted-foreground'>
-                        Average creation time
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+    <div className='min-h-screen bg-mist text-ink'>
+      {/* Nav */}
+      <header className='sticky top-0 z-40 border-b border-line/70 bg-mist/85 backdrop-blur-md'>
+        <nav className='mx-auto flex h-16 max-w-6xl items-center justify-between px-5'>
+          <Logo />
+          <div className='hidden items-center gap-8 text-[15px] font-medium text-slate md:flex'>
+            <a href='#clips' className='hover:text-ink'>Clips</a>
+            <a href='#proof' className='hover:text-ink'>Results</a>
+            <a href='#pricing' className='hover:text-ink'>Pricing</a>
+            <a href='#faq' className='hover:text-ink'>FAQ</a>
           </div>
-        </section>
-
-        {/* Logo Bar / Trust Section */}
-        <section className='py-12 border-y border-border bg-secondary/20'>
-          <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-            <p className='text-center text-sm text-muted-foreground mb-8'>
-              TRUSTED BY PROFESSIONALS FOR
-            </p>
-            <div className='flex flex-wrap justify-center items-center gap-8 md:gap-16 text-muted-foreground'>
-              <div className='flex items-center gap-2 text-lg font-semibold'>
-                <span>LinkedIn</span>
-              </div>
-              <div className='flex items-center gap-2 text-lg font-semibold'>
-                <span>Instagram</span>
-              </div>
-              <div className='flex items-center gap-2 text-lg font-semibold'>
-                <span>Dating Apps</span>
-              </div>
-              <div className='flex items-center gap-2 text-lg font-semibold'>
-                <span>Resumes</span>
-              </div>
-              <div className='flex items-center gap-2 text-lg font-semibold'>
-                <span>Portfolios</span>
-              </div>
-            </div>
+          <div className='flex items-center gap-4'>
+            <Link href='/login' className='text-[15px] font-medium text-slate hover:text-ink'>
+              Sign in
+            </Link>
+            <a
+              href='#pricing'
+              className='hidden h-10 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-black sm:inline-flex'
+            >
+              Get the clips
+            </a>
           </div>
-        </section>
+        </nav>
+      </header>
 
-        {/* Gallery Section */}
-        <section className='py-20'>
-          <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-            <div className='text-center mb-12'>
-              <h2 className='text-3xl md:text-4xl font-heading font-bold mb-4'>
-                Choose from 100+ Professional Styles
-              </h2>
-              <p className='text-muted-foreground text-lg max-w-2xl mx-auto'>
-                Browse our template gallery and use any style for your photos.
-                From corporate headshots to creative portraits.
-              </p>
-            </div>
+      {/* Hero */}
+      <section className='mx-auto grid max-w-6xl gap-14 px-5 pb-20 pt-14 md:grid-cols-[1.05fr_1fr] md:pt-20'>
+        <div className='flex flex-col justify-center'>
+          <h1 className='font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] md:text-[64px]'>
+            Your app is fine. Your first two seconds aren&apos;t.
+          </h1>
+          <p className='mt-6 max-w-[34rem] text-lg leading-relaxed text-slate'>
+            {count} silent reaction hooks, remade from TikTok videos that already went viral. Put one in front
+            of your app demo, add a trending sound, and post. Viewers stop scrolling, and your app gets seen.
+          </p>
+          <div className='mt-9 flex flex-col gap-4 sm:flex-row sm:items-center'>
+            <CheckoutButton plan='lifetime'>
+              Get all {count} clips for {formatUsd(tier.price)}
+            </CheckoutButton>
+            <a href='#clips' className='text-[15px] font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink'>
+              Watch the previews
+            </a>
+          </div>
+          <SeatLine seatsLeft={seatsLeftInTier} tierSeats={tier.seats} nextPrice={nextTier?.price} />
+        </div>
 
-            <div className='grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3'>
-              {galleryTemplates.map((template) => (
-                <Link
-                  key={template.id}
-                  href={`/photos/${template.slug}`}
-                  className='group relative rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1'
-                >
-                  <div className='aspect-[3/4]'>
-                    <Image
-                      src={template.imageUrl}
-                      alt={template.heading}
-                      fill
-                      className='object-cover transition-transform duration-300 group-hover:scale-110'
-                    />
-                  </div>
-                  <div className='absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors' />
-                </Link>
+        <HeroFeed clips={heroClips} />
+      </section>
+
+      {/* The format */}
+      <section className='border-y border-line bg-paper'>
+        <div className='mx-auto max-w-6xl px-5 py-20'>
+          <h2 className='max-w-2xl font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
+            The hook-and-demo format app marketers use on TikTok
+          </h2>
+          <p className='mt-4 max-w-2xl text-lg leading-relaxed text-slate'>
+            A real-looking reaction grabs attention. Your app explains why. It takes about ten minutes per post,
+            and you never have to film yourself.
+          </p>
+          <ol className='mt-12 grid gap-10 md:grid-cols-3'>
+            {[
+              ['Open with a reaction', 'Pick a 3–9 second clip: shock, joy, disbelief. It does the work of stopping the scroll.'],
+              ['Cut to your app', 'Show the screen that caused the reaction. A screen recording is enough.'],
+              ['Add text and a trending sound', 'One line of on-screen text, a sound from TikTok’s trending list, then post. Repeat daily.'],
+            ].map(([title, body], i) => (
+              <li key={title} className='flex gap-4'>
+                <span className='font-display text-[40px] font-extrabold leading-none text-alert tabular-nums'>{i + 1}</span>
+                <div>
+                  <h3 className='font-display text-xl font-bold'>{title}</h3>
+                  <p className='mt-2 leading-relaxed text-slate'>{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Proof */}
+      <section id='proof' className='bg-ink text-white'>
+        <div className='mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 md:grid-cols-[0.8fr_1fr]'>
+          <div className='mx-auto w-full max-w-[300px] overflow-hidden rounded-[2.2rem] border-[6px] border-white/10 bg-black'>
+            <video
+              src='/proof/results.mp4'
+              poster='/proof/results-poster.jpg'
+              muted
+              loop
+              autoPlay
+              playsInline
+              aria-label='Screen recording of TikTok analytics for one week of posting these hooks'
+              className='aspect-[1180/2556] w-full'
+            />
+          </div>
+          <div>
+            <h2 className='font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[44px]'>
+              I posted these hooks on a fresh account. Twenty days in, this was one week.
+            </h2>
+            <dl className='mt-10 grid grid-cols-2 gap-x-8 gap-y-8 border-t border-white/15 pt-8'>
+              {[
+                ['95K', 'post views in 7 days'],
+                ['81K', 'unique viewers'],
+                ['98.5%', 'of viewers in the US'],
+                ['164', 'shares'],
+              ].map(([n, label]) => (
+                <div key={label}>
+                  <dt className='sr-only'>{label}</dt>
+                  <dd className='font-display text-[44px] font-extrabold leading-none tracking-tight tabular-nums'>{n}</dd>
+                  <dd className='mt-2 text-[15px] text-white/65'>{label}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
+            <p className='mt-8 text-[15px] leading-relaxed text-white/65'>
+              Numbers from TikTok analytics, May 18–24. The US audience matters: it&apos;s where app installs pay the most.
+            </p>
+          </div>
+        </div>
+        <div className='mx-auto max-w-6xl px-5 pb-24'>
+          <p className='mb-6 text-[15px] font-medium text-white/65'>What my inbox looked like that week</p>
+          <div className='flex flex-wrap gap-x-4 gap-y-6'>
+            {NOTIFICATIONS.map((n, i) => (
+              <NotificationBubble key={i} {...n} />
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <div className='text-center mt-10'>
-              <Link
-                href='/photos'
-                className='inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium text-lg'
-              >
-                View all templates
-                <ArrowRight className='w-5 h-5' />
-              </Link>
+      {/* Library */}
+      <section id='clips' className='mx-auto max-w-6xl px-5 py-24'>
+        <div className='flex flex-col justify-between gap-6 md:flex-row md:items-end'>
+          <div>
+            <h2 className='font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
+              Every clip in the pack
+            </h2>
+            <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
+              These are watermarked previews. Your download is the clean, full-quality vertical MP4, with no sound
+              so you can add any trending audio.
+            </p>
+          </div>
+          <CheckoutButton plan='lifetime' variant='dark'>
+            Unlock all {count} for {formatUsd(tier.price)}
+          </CheckoutButton>
+        </div>
+        <div className='mt-10'>
+          {clips.length > 0 ? (
+            <ClipGrid clips={clips} />
+          ) : (
+            <p className='rounded-xl border border-dashed border-line p-10 text-center text-slate'>
+              Previews are uploading. Check back in a few minutes.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id='pricing' className='border-t border-line bg-paper'>
+        <div className='mx-auto max-w-6xl px-5 py-24'>
+          <h2 className='max-w-2xl font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
+            Pay once, keep every clip
+          </h2>
+          <p className='mt-4 max-w-2xl text-lg leading-relaxed text-slate'>
+            The price goes up as spots sell, and it never goes back down. Whoever buys early pays the least.
+          </p>
+
+          <div className='mt-12 grid gap-10 lg:grid-cols-[1.1fr_1fr]'>
+            <ol className='self-start divide-y divide-line overflow-hidden rounded-2xl border border-line'>
+              {LIFETIME_TIERS.map((t, i) => {
+                const status = i < tierState.tierIndex ? 'sold' : i === tierState.tierIndex ? 'live' : 'next';
+                return (
+                  <li
+                    key={t.id}
+                    className={
+                      status === 'live'
+                        ? 'bg-ink p-6 text-white'
+                        : status === 'sold'
+                          ? 'bg-mist/60 p-6 text-slate'
+                          : 'p-6'
+                    }
+                  >
+                    <div className='flex items-baseline justify-between gap-4'>
+                      <span className={status === 'sold' ? 'font-display text-3xl font-bold line-through' : 'font-display text-3xl font-bold'}>
+                        {formatUsd(t.price)}
+                      </span>
+                      <span className='text-[15px] font-medium'>
+                        {tierLabel(i, t.seats)}
+                      </span>
+                    </div>
+                    {status === 'live' && t.seats !== null && seatsLeftInTier !== null && (
+                      <div className='mt-4'>
+                        <div className='h-2 overflow-hidden rounded-full bg-white/15'>
+                          <div
+                            className='h-full rounded-full bg-alert'
+                            style={{ width: `${((t.seats - seatsLeftInTier) / t.seats) * 100}%` }}
+                          />
+                        </div>
+                        <p className='mt-2 text-sm text-white/75'>
+                          {seatsLeftInTier} of {t.seats} spots left at this price
+                        </p>
+                      </div>
+                    )}
+                    {status === 'sold' && <p className='mt-1 text-sm'>Sold out</p>}
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div className='flex flex-col rounded-2xl border-2 border-ink p-8'>
+              <h3 className='font-display text-2xl font-bold'>Lifetime pack</h3>
+              <p className='mt-1 text-slate'>One payment. No subscription.</p>
+              <p className='mt-6 font-display text-[56px] font-extrabold leading-none tracking-tight'>
+                {formatUsd(tier.price)}
+              </p>
+              <ul className='mt-8 space-y-3 text-[15px]'>
+                {[
+                  `All ${count} reaction hooks, clean and watermark-free`,
+                  'Full-quality vertical MP4, the same files I post',
+                  'No sound, so any trending audio fits',
+                  'Use them on as many of your own apps and accounts as you like',
+                  'Download from any device, any time',
+                ].map((f) => (
+                  <li key={f} className='flex gap-3'>
+                    <Check /> {f}
+                  </li>
+                ))}
+              </ul>
+              <CheckoutButton plan='lifetime' className='mt-auto pt-10'>
+                Get lifetime access for {formatUsd(tier.price)}
+              </CheckoutButton>
             </div>
           </div>
-        </section>
 
-        {/* Value Proposition Section */}
-        <section className='py-20 bg-secondary/30'>
-          <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
-            <div className='grid md:grid-cols-3 gap-8'>
-              <div className='text-center p-8'>
-                <div className='w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mx-auto mb-6'>
-                  <Clock className='w-8 h-8' />
-                </div>
-                <h3 className='text-xl font-bold mb-3'>Save Hours</h3>
-                <p className='text-muted-foreground'>
-                  Skip the studio booking, travel, and waiting. Get professional
-                  photos in minutes from your couch.
+          {/* Weekly drops */}
+          <div className='mt-24'>
+            <div className='flex flex-col justify-between gap-4 md:flex-row md:items-end'>
+              <div>
+                <h3 className='font-display text-[28px] font-bold tracking-[-0.02em] md:text-[34px]'>
+                  Want fresh hooks every week?
+                </h3>
+                <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
+                  Trends burn out fast. Every week I remake the newest viral reactions and add them to your library.
+                  Subscribers also get the full lifetime pack.
                 </p>
               </div>
-              <div className='text-center p-8'>
-                <div className='w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mx-auto mb-6'>
-                  <Sparkles className='w-8 h-8' />
-                </div>
-                <h3 className='text-xl font-bold mb-3'>Unlimited Variety</h3>
-                <p className='text-muted-foreground'>
-                  One photoshoot = one outfit. With AI, get hundreds of
-                  different looks, styles, and backgrounds.
+              {early && (
+                <p className='inline-flex self-start rounded-full bg-alert/10 px-4 py-2 text-sm font-semibold text-alert-deep md:self-auto'>
+                  <Countdown until={EARLY_PRICING_ENDS.toISOString()} />
                 </p>
-              </div>
-              <div className='text-center p-8'>
-                <div className='w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mx-auto mb-6'>
-                  <Shield className='w-8 h-8' />
-                </div>
-                <h3 className='text-xl font-bold mb-3'>Your Photos, Private</h3>
-                <p className='text-muted-foreground'>
-                  Your images are encrypted and never shared. Delete anytime.
-                  Full control over your data.
-                </p>
-              </div>
+              )}
+            </div>
+
+            <div className='mt-10 grid gap-6 md:grid-cols-2'>
+              {(['PRO', 'ULTRA'] as const).map((key) => {
+                const p = SUBSCRIPTION_PLANS[key];
+                return (
+                  <div key={key} className='flex flex-col rounded-2xl border border-line bg-mist/50 p-8'>
+                    <h4 className='font-display text-xl font-bold'>{p.hooksPerWeek} new hooks a week</h4>
+                    <p className='mt-5 flex items-baseline gap-3'>
+                      <span className='font-display text-5xl font-extrabold tracking-tight'>${p.price}</span>
+                      {early && <span className='text-xl text-slate line-through'>${p.regularPrice}</span>}
+                      <span className='text-slate'>/ month</span>
+                    </p>
+                    <ul className='mt-7 space-y-3 text-[15px]'>
+                      {[
+                        `${p.hooksPerWeek} newly trending reaction hooks every week`,
+                        `All ${count} clips from the lifetime pack`,
+                        'Clean, watermark-free downloads',
+                        'Cancel any time from your account',
+                      ].map((f) => (
+                        <li key={f} className='flex gap-3'>
+                          <Check /> {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <CheckoutButton plan={key === 'PRO' ? 'pro' : 'ultra'} variant={key === 'ULTRA' ? 'dark' : 'outline'} className='mt-auto pt-8'>
+                      Start {p.hooksPerWeek} a week for ${p.price}/mo
+                    </CheckoutButton>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* How It Works */}
-        <HowItWorks />
+      {/* FAQ */}
+      <section id='faq' className='mx-auto max-w-3xl px-5 py-24'>
+        <h2 className='font-display text-[34px] font-bold tracking-[-0.02em] md:text-[42px]'>Questions</h2>
+        <div className='mt-10 divide-y divide-line border-y border-line'>
+          {FAQ.map(([q, a]) => (
+            <details key={q} className='group py-5'>
+              <summary className='flex cursor-pointer list-none items-center justify-between gap-6 font-display text-lg font-semibold'>
+                {q}
+                <span aria-hidden className='text-2xl text-slate transition-transform group-open:rotate-45'>+</span>
+              </summary>
+              <p className='mt-3 leading-relaxed text-slate'>{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
 
-        {/* Pricing */}
-        <Pricing />
+      {/* Closing */}
+      <section className='px-5 pb-24'>
+        <div className='mx-auto flex max-w-6xl flex-col items-start gap-8 rounded-3xl bg-alert px-8 py-14 text-white md:flex-row md:items-center md:justify-between md:px-14'>
+          <h2 className='max-w-xl font-display text-[34px] font-extrabold leading-tight tracking-[-0.02em] md:text-[44px]'>
+            Your next hook is already filmed.
+          </h2>
+          <CheckoutButton plan='lifetime' variant='dark'>
+            Get all {count} clips for {formatUsd(tier.price)}
+          </CheckoutButton>
+        </div>
+      </section>
 
-        {/* Final CTA */}
-        <section className='py-24'>
-          <div className='max-w-5xl mx-auto px-4 sm:px-6 lg:px-8'>
-            <div className='relative rounded-3xl bg-primary px-6 py-16 md:px-16 md:py-20 text-center overflow-hidden shadow-2xl'>
-              <div className="absolute top-0 left-0 w-full h-full bg-[url('/noise.png')] opacity-10 mix-blend-overlay" />
-              <div className='absolute -top-24 -left-24 w-64 h-64 bg-white/20 rounded-full blur-3xl' />
-              <div className='absolute -bottom-24 -right-24 w-64 h-64 bg-white/20 rounded-full blur-3xl' />
-
-              <div className='relative z-10 space-y-8'>
-                <h2 className='text-3xl md:text-5xl font-heading font-bold text-white tracking-tight'>
-                  Your best photos are 5 minutes away
-                </h2>
-                <p className='text-white/80 text-lg md:text-xl max-w-2xl mx-auto'>
-                  Join thousands of professionals who upgraded their online
-                  presence with AI photography.
-                </p>
-                <Link
-                  href='/dashboard'
-                  className='inline-flex items-center justify-center gap-2 bg-white text-primary hover:bg-white/90 px-10 py-5 rounded-xl text-xl font-bold transition-colors shadow-xl'
-                >
-                  <Sparkles className='w-6 h-6' />
-                  Start Creating Free
-                </Link>
-                <p className='text-white/60 text-sm'>
-                  No credit card required. Cancel anytime.
-                </p>
-              </div>
-            </div>
+      <footer className='border-t border-line'>
+        <div className='mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-slate sm:flex-row sm:items-center sm:justify-between'>
+          <p>© {new Date().getFullYear()} PicLore</p>
+          <div className='flex gap-6'>
+            <Link href='/privacy' className='hover:text-ink'>Privacy</Link>
+            <Link href='/terms' className='hover:text-ink'>Terms</Link>
+            <Link href='/login' className='hover:text-ink'>Sign in</Link>
           </div>
-        </section>
-      </main>
-      <Footer />
+        </div>
+      </footer>
     </div>
   );
 }
+
+function tierLabel(i: number, seats: number | null) {
+  if (seats === null) return 'Everyone after that';
+  return i === 0 ? `First ${seats} buyers` : `Next ${seats} buyers`;
+}
+
+function SeatLine({ seatsLeft, tierSeats, nextPrice }: { seatsLeft: number | null; tierSeats: number | null; nextPrice?: number }) {
+  if (seatsLeft === null || tierSeats === null) return null;
+  return (
+    <p className='mt-5 flex items-center gap-2 text-[15px] text-slate'>
+      <span aria-hidden className='h-2 w-2 rounded-full bg-alert' />
+      {seatsLeft} of {tierSeats} spots left at this price
+      {nextPrice ? `, then ${formatUsd(nextPrice)}` : ''}
+    </p>
+  );
+}
+
+function HeroFeed({ clips }: { clips: Clip[] }) {
+  const frames = [
+    { rotate: '-4deg', offset: 'mt-10', bubble: NOTIFICATIONS[1], delay: 350 },
+    { rotate: '0deg', offset: 'mt-0', bubble: NOTIFICATIONS[0], delay: 650 },
+    { rotate: '4deg', offset: 'mt-14', bubble: NOTIFICATIONS[3], delay: 950 },
+  ];
+  return (
+    <div className='relative flex justify-center gap-3 md:gap-4' aria-label='Example reaction hooks'>
+      {frames.map((f, i) => (
+        <div key={i} className={`relative w-[31%] max-w-[180px] self-start ${f.offset}`} style={{ transform: `rotate(${f.rotate})` }}>
+          <div className='aspect-[9/16] overflow-hidden rounded-[1.4rem] border-4 border-paper bg-ink/10 shadow-[0_30px_60px_-25px_rgba(27,29,42,0.45)]'>
+            {clips[i] && <AutoClip clip={clips[i]} eager />}
+          </div>
+          <div className='absolute -bottom-6 left-1/2 -translate-x-1/2 scale-[0.62] sm:scale-75 md:scale-90'>
+            <NotificationBubble
+              {...f.bubble}
+              className='bubble-in whitespace-nowrap text-sm'
+              style={{ animationDelay: `${f.delay}ms` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Check() {
+  return (
+    <svg aria-hidden className='mt-1 h-4 w-4 shrink-0 text-alert' viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='2.4'>
+      <path d='M3 8.5 6.5 12 13 4.5' strokeLinecap='round' strokeLinejoin='round' />
+    </svg>
+  );
+}
+
+const FAQ: [string, string][] = [
+  [
+    'What exactly do I get?',
+    'Short vertical reaction clips (about 3–10 seconds each) that you put at the start of your TikTok or Reels posts, right before you show your app. After paying you download the clean, full-quality MP4s from your dashboard.',
+  ],
+  [
+    'Are these real people?',
+    'No. Each clip is an AI remake of a reaction from a TikTok video that went viral. TikTok asks creators to label realistic AI-generated content, so turn on the AI-generated label when you post.',
+  ],
+  [
+    'Why is there no sound?',
+    'On purpose. You add a trending sound inside TikTok, which helps reach and avoids music rights problems in the file itself.',
+  ],
+  [
+    'Can I use them for more than one app?',
+    'Yes, use them in as many of your own posts, apps and accounts as you like. You can’t resell or share the clip files themselves.',
+  ],
+  [
+    'Does the lifetime price really go up?',
+    `Yes. The first ${LIFETIME_TIERS[0].seats} buyers pay ${formatUsd(LIFETIME_TIERS[0].price)}, the next ${LIFETIME_TIERS[1].seats} pay ${formatUsd(LIFETIME_TIERS[1].price)}, and everyone after pays ${formatUsd(LIFETIME_TIERS[2].price)}. The spot counter on this page is live.`,
+  ],
+  [
+    'How do the weekly plans work?',
+    'Each week new hooks remade from currently trending reactions are added to your library. You also get every clip in the lifetime pack. Cancel from your account and you keep access until the end of the billing period.',
+  ],
+];

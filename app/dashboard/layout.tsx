@@ -1,54 +1,31 @@
-import { Sidebar } from '@/components/dashboard/Sidebar';
-import { MobileSidebar } from '@/components/dashboard/MobileSidebar';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { CreditsDisplay } from '@/components/dashboard/CreditsDisplay';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getAuthenticatedUser } from '@/lib/get-user';
-import Image from 'next/image';
-import { User } from 'lucide-react';
+import { Logo } from '@/components/store/Logo';
+import { SignOutButton } from '@/components/store/SignOutButton';
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await getAuthenticatedUser();
-  if (!user) {
-    return null;
-  }
+  if (!user) redirect('/login');
+
   return (
-    <div className='h-full relative'>
-      <div className='hidden h-full md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 z-[80] bg-background'>
-        <Sidebar />
-      </div>
-      <main className='md:pl-72 h-full bg-background min-h-screen'>
-        <header className='flex justify-between items-center p-4 border-b border-border gap-4 bg-background/80 backdrop-blur sticky top-0 z-50'>
-          {/* Mobile: Logo + Hamburger */}
-          <MobileSidebar />
-
-          {/* Desktop: Empty spacer */}
-          <div className='hidden md:block' />
-
-          {/* Right side items */}
-          <div className='flex items-center gap-4'>
-            <CreditsDisplay variant='compact' className='hidden sm:block' />
-            <div className='w-8 h-8 rounded-full bg-primary/20 border border-primary/50 overflow-hidden flex items-center justify-center'>
-              {user.image ? (
-                <Image
-                  src={user.image}
-                  alt='user image'
-                  width={32}
-                  height={32}
-                  className='object-cover'
-                />
-              ) : (
-                <User className='w-4 h-4 text-primary' />
-              )}
+    <div className='min-h-screen bg-mist text-ink'>
+      <header className='sticky top-0 z-40 border-b border-line/70 bg-mist/85 backdrop-blur-md'>
+        <nav className='mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5'>
+          <div className='flex items-center gap-8'>
+            <Logo href='/dashboard' />
+            <div className='flex gap-6 text-[15px] font-medium text-slate'>
+              <Link href='/dashboard' className='hover:text-ink'>Library</Link>
+              <Link href='/dashboard/settings' className='hover:text-ink'>Billing</Link>
             </div>
-            <ThemeToggle />
           </div>
-        </header>
-        {children}
-      </main>
+          <div className='flex items-center gap-4'>
+            <span className='hidden text-sm text-slate sm:inline'>{user.email}</span>
+            <SignOutButton />
+          </div>
+        </nav>
+      </header>
+      <main className='mx-auto max-w-6xl px-5 py-10'>{children}</main>
     </div>
   );
 }

@@ -1,36 +1,55 @@
-import { createCheckoutSession } from "@/lib/dodo-payment";
-import { auth } from "@/lib/auth";
-import { NextResponse } from "next/server";
-import { headers } from "next/headers";
+import { NextResponse } from 'next/server';
+import { headers } from 'next/headers';
+import { auth } from '@/lib/auth';
+import { createCheckoutSession } from '@/lib/dodo-payment';
+import { SUBSCRIPTION_PLANS } from '@/lib/pricing';
+import { getLifetimeTierState, getStoreUser } from '@/lib/store';
 
+// Body: { plan: 'lifetime' | 'pro' | 'ultra' }
+// The product is chosen on the server, so nobody can pay an old tier price.
 export async function POST(req: Request) {
-  const { productId } = await req.json();
+  const { plan } = await req.json().catch(() => ({ plan: null }));
 
-  const incomingHeaders = await headers();
-  const session = await auth.api.getSession({
-    headers: new Headers(incomingHeaders),
-  });
+  const session = await auth.api.getSession({ headers: new Headers(await headers()) });
+  if (!session?.user?.id) {
+    return NextResponse.json({ error: 'Sign in to continue' }, { status: 401 });
+  }
+  const user = await getStoreUser(session.user.id);
+  if (!user) return NextResponse.json({ error: 'Account not found' }, { status: 404 });
 
-  if (!session || !session.user || !session.user.id) {
-    return new NextResponse("Unauthorized", { status: 401 });
+  let productId: string;
+  const metadata: Record<string, string> = { plan: String(plan) };
+
+  if (plan === 'lifetime') {
+    if (user.hasLifetime) {
+      return NextResponse.json({ error: 'You already own the lifetime pack' }, { status: 400 });
+    }
+    const state = await getLifetimeTierState();
+    productId = state.tier.productId;
+    metadata.tier = state.tier.id;
+  } else if (plan === 'pro' || plan === 'ultra') {
+    const key = plan === 'pro' ? 'PRO' : 'ULTRA';
+    if (user.plan === key) {
+      return NextResponse.json({ error: 'You are already on this plan' }, { status: 400 });
+    }
+    productId = SUBSCRIPTION_PLANS[key].productId;
+  } else {
+    return NextResponse.json({ error: 'Unknown plan' }, { status: 400 });
   }
 
-  const user = session.user;
-
   if (!productId) {
-    return new NextResponse("Product ID is required", { status: 400 });
+    return NextResponse.json({ error: 'This plan is not configured yet' }, { status: 500 });
   }
 
   try {
-    const checkoutSession = await createCheckoutSession(
+    const checkout = await createCheckoutSession(
       productId,
-      user.email!,
-      user.id,
-      user.name || undefined
+      { id: user.id, email: user.email, name: user.name || undefined },
+      metadata
     );
-    return NextResponse.json({ url: checkoutSession.checkout_url });
+    return NextResponse.json({ url: checkout.checkout_url });
   } catch (error) {
-    console.error("Error creating checkout session:", error);
-    return new NextResponse("Internal Server Error", { status: 500 });
+    console.error('Error creating checkout session:', error);
+    return NextResponse.json({ error: 'Could not start checkout. Try again.' }, { status: 500 });
   }
 }

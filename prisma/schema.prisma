@@ -20,6 +20,9 @@ model User {
   credits        Int           @default(50)
   plan           UserPlan      @default(FREE)
   subscriptionId String?
+  hasLifetime    Boolean       @default(false)
+  lifetimePaidAt DateTime?
+  lifetimePrice  Int?          // cents paid for the lifetime pack
   createdAt      DateTime
   updatedAt      DateTime
   sessions       Session[]
@@ -152,4 +155,31 @@ enum UserPlan {
   FREE
   PRO
   ULTRA
+}
+
+// Video store
+enum VideoAccess {
+  LIFETIME // part of the one-time pack (also visible to PRO and ULTRA)
+  PRO      // weekly drop for PRO and ULTRA subscribers
+  ULTRA    // weekly drop for ULTRA subscribers only
+}
+
+model Video {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  previewUrl  String      // public, watermarked, muted
+  posterUrl   String      // public, watermarked
+  originalKey String      // key in the PRIVATE bucket (clean, muted)
+  width       Int
+  height      Int
+  duration    Float
+  bytes       Int
+  access      VideoAccess @default(LIFETIME)
+  featured    Boolean     @default(false)
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+
+  @@index([access, createdAt])
+  @@map("video")
 }
