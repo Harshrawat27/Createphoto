@@ -95,18 +95,21 @@ export default async function Home() {
       </header>
 
       {/* Hero */}
-      <section className='mx-auto grid max-w-6xl gap-14 px-5 pb-20 pt-14 md:grid-cols-[1.05fr_1fr] md:pt-20'>
-        <div className='flex flex-col justify-center'>
-          <h1 className='font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] md:text-[64px]'>
+      <section
+        className='relative overflow-hidden'
+        style={{ background: 'radial-gradient(60% 45% at 50% 100%, rgba(254,44,85,0.22), transparent 70%)' }}
+      >
+        <div className='mx-auto flex max-w-3xl flex-col items-center px-5 pt-16 text-center md:pt-24'>
+          <h1 className='font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] md:text-[72px]'>
             Your app is fine. Your first two seconds aren&apos;t.
           </h1>
-          <p className='mt-6 max-w-[34rem] text-lg leading-relaxed text-slate'>
+          <p className='mt-6 max-w-[36rem] text-lg leading-relaxed text-slate'>
             {count} silent reaction hooks, remade from TikTok videos that
             already went viral. Put one in front of your app demo, add a
             trending sound, and post. Viewers stop scrolling, and your app gets
             seen.
           </p>
-          <div className='mt-9 flex flex-col gap-4 sm:flex-row sm:items-center'>
+          <div className='mt-9 flex flex-col items-center gap-4 sm:flex-row'>
             <CheckoutButton plan='lifetime'>
               Get all {count} clips for {formatUsd(tier.price)}
             </CheckoutButton>
@@ -125,6 +128,8 @@ export default async function Home() {
         </div>
 
         <HeroFeed clips={heroClips} />
+        {/* fade the cropped clips into the page */}
+        <div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-mist to-transparent' />
       </section>
 
       {/* The format */}
@@ -487,7 +492,7 @@ function SeatLine({
 }) {
   if (seatsLeft === null || tierSeats === null) return null;
   return (
-    <p className='mt-5 flex items-center gap-2 text-[15px] text-slate'>
+    <p className='mt-5 flex items-center justify-center gap-2 text-[15px] text-slate'>
       <span aria-hidden className='h-2 w-2 rounded-full bg-alert' />
       {seatsLeft} of {tierSeats} spots left at this price
       {nextPrice ? `, then ${formatUsd(nextPrice)}` : ''}
@@ -497,33 +502,36 @@ function SeatLine({
 
 function HeroFeed({ clips }: { clips: Clip[] }) {
   const frames = [
-    { rotate: '-4deg', offset: 'mt-10', bubble: NOTIFICATIONS[1], delay: 350 },
+    { rotate: '-5deg', offset: 'mt-10 md:mt-14', bubble: NOTIFICATIONS[1], delay: 350 },
     { rotate: '0deg', offset: 'mt-0', bubble: NOTIFICATIONS[0], delay: 650 },
-    { rotate: '4deg', offset: 'mt-14', bubble: NOTIFICATIONS[3], delay: 950 },
+    { rotate: '5deg', offset: 'mt-10 md:mt-14', bubble: NOTIFICATIONS[3], delay: 950 },
   ];
+  // The section crops the frames so roughly 60% of each clip shows.
   return (
     <div
-      className='relative flex justify-center gap-3 md:gap-4'
+      className='relative mx-auto mt-20 h-[130px] max-w-4xl px-5 sm:h-[210px] md:mt-24 md:h-[280px]'
       aria-label='Example reaction hooks'
     >
-      {frames.map((f, i) => (
-        <div
-          key={i}
-          className={`relative z-10 w-[31%] max-w-[180px] self-start ${f.offset}`}
-          style={{ transform: `rotate(${f.rotate})` }}
-        >
-          <div className='aspect-[9/16] overflow-hidden rounded-[1.4rem] border border-white/15 bg-white/5 shadow-[0_30px_80px_-30px_rgba(254,44,85,0.35)]'>
-            {clips[i] && <AutoClip clip={clips[i]} eager />}
+      <div className='relative flex h-full justify-center gap-3 md:gap-6'>
+        {frames.map((f, i) => (
+          <div
+            key={i}
+            className={`relative z-10 w-[30%] max-w-[250px] self-start ${f.offset}`}
+            style={{ transform: `rotate(${f.rotate})` }}
+          >
+            <div className='absolute bottom-full left-1/2 mb-1 -translate-x-1/2 scale-[0.6] sm:mb-2 sm:scale-75 md:scale-90'>
+              <NotificationBubble
+                {...f.bubble}
+                className='bubble-in whitespace-nowrap text-sm'
+                style={{ animationDelay: `${f.delay}ms` }}
+              />
+            </div>
+            <div className='aspect-[9/16] overflow-hidden rounded-[1.4rem] border border-white/15 bg-white/5 shadow-[0_30px_80px_-30px_rgba(254,44,85,0.35)]'>
+              {clips[i] && <AutoClip clip={clips[i]} eager />}
+            </div>
           </div>
-          <div className='absolute -bottom-6 left-1/2 -translate-x-1/2 scale-[0.62] sm:scale-75 md:scale-90'>
-            <NotificationBubble
-              {...f.bubble}
-              className='bubble-in whitespace-nowrap text-sm'
-              style={{ animationDelay: `${f.delay}ms` }}
-            />
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
