@@ -18,7 +18,7 @@ def main(w, h, out):
     small = ImageFont.truetype(FONT, max(18, int(w * 0.05)))
     sb = d.textbbox((0, 0), TEXT, font=small)
     tw, th = sb[2] - sb[0], sb[3] - sb[1]
-    gx, gy = int(tw * 3.4), int(th * 10)
+    gx, gy = int(tw * 2.2), int(th * 9)
     for row, y in enumerate(range(0, diag, gy)):
         off = (gx // 2) if row % 2 else 0
         for x in range(-gx, diag, gx):
