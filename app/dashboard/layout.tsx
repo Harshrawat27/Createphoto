@@ -10,7 +10,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className='min-h-screen bg-mist text-ink'>
-      <header className='sticky top-0 z-40 border-b border-line/70 bg-mist/85 backdrop-blur-md'>
+      <header className='sticky top-0 z-40 bg-mist/85 backdrop-blur-md'>
         <nav className='mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5'>
           <div className='flex items-center gap-8'>
             <Logo href='/dashboard' />

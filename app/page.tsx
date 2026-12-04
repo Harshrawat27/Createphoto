@@ -60,7 +60,7 @@ export default async function Home() {
   return (
     <div className='min-h-screen bg-mist text-ink'>
       {/* Nav */}
-      <header className='sticky top-0 z-40 border-b border-line/70 bg-mist/85 backdrop-blur-md'>
+      <header className='sticky top-0 z-40 bg-mist/85 backdrop-blur-md'>
         <nav className='mx-auto flex h-16 max-w-6xl items-center justify-between px-5'>
           <Logo />
           <div className='hidden items-center gap-8 text-[15px] font-medium text-slate md:flex'>
@@ -128,7 +128,7 @@ export default async function Home() {
       </section>
 
       {/* The format */}
-      <section className='border-t border-line'>
+      <section>
         <div className='mx-auto max-w-6xl px-5 py-20'>
           <h2 className='max-w-2xl font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
             The hook-and-demo format app marketers use on TikTok
@@ -168,7 +168,7 @@ export default async function Home() {
       </section>
 
       {/* Proof */}
-      <section id='proof' className='border-y border-line bg-paper text-white'>
+      <section id='proof' className='bg-paper text-white'>
         <div className='mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 md:grid-cols-[0.8fr_1fr]'>
           <div className='mx-auto w-full max-w-[300px] overflow-hidden rounded-[2.2rem] border-[6px] border-white/10 bg-black'>
             <video
@@ -250,7 +250,7 @@ export default async function Home() {
       </section>
 
       {/* Pricing */}
-      <section id='pricing' className='border-t border-line bg-paper'>
+      <section id='pricing' className='bg-paper'>
         <div className='mx-auto max-w-6xl px-5 py-24'>
           <h2 className='max-w-2xl font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
             Pay once, keep every clip
@@ -260,95 +260,91 @@ export default async function Home() {
             Whoever buys early pays the least.
           </p>
 
-          <div className='mt-12 grid gap-10 lg:grid-cols-[1.1fr_1fr]'>
-            <ol className='self-start divide-y divide-line overflow-hidden rounded-2xl border border-line'>
-              {LIFETIME_TIERS.map((t, i) => {
-                const status =
-                  i < tierState.tierIndex
-                    ? 'sold'
-                    : i === tierState.tierIndex
-                    ? 'live'
-                    : 'next';
-                return (
-                  <li
-                    key={t.id}
-                    className={
-                      status === 'live'
-                        ? 'bg-white p-6 text-black'
-                        : status === 'sold'
-                        ? 'bg-white/[0.03] p-6 text-slate'
-                        : 'p-6'
-                    }
-                  >
-                    <div className='flex items-baseline justify-between gap-4'>
-                      <span
-                        className={
-                          status === 'sold'
-                            ? 'font-display text-3xl font-bold line-through'
-                            : 'font-display text-3xl font-bold'
-                        }
-                      >
-                        {formatUsd(t.price)}
-                      </span>
-                      <span className='text-[15px] font-medium'>
-                        {tierLabel(i, t.seats)}
-                      </span>
-                    </div>
-                    {status === 'live' &&
-                      t.seats !== null &&
-                      seatsLeftInTier !== null && (
-                        <div className='mt-4'>
-                          <div className='h-2 overflow-hidden rounded-full bg-black/10'>
-                            <div
-                              className='h-full rounded-full bg-alert'
-                              style={{
-                                width: `${
-                                  ((t.seats - seatsLeftInTier) / t.seats) * 100
-                                }%`,
-                              }}
-                            />
-                          </div>
-                          <p className='mt-2 text-sm text-black/60'>
-                            {seatsLeftInTier} of {t.seats} spots left at this
-                            price
-                          </p>
-                        </div>
-                      )}
-                    {status === 'sold' && (
-                      <p className='mt-1 text-sm'>Sold out</p>
+          <ol className='mt-12 grid items-stretch gap-5 md:grid-cols-3'>
+            {LIFETIME_TIERS.map((t, i) => {
+              const status = i < tierState.tierIndex ? 'sold' : i === tierState.tierIndex ? 'live' : 'next';
+              const startsAfter = LIFETIME_TIERS.slice(0, i).reduce((n, x) => n + (x.seats ?? 0), 0);
+              const prev = LIFETIME_TIERS[i - 1];
+              const live = status === 'live';
+              return (
+                <li
+                  key={t.id}
+                  aria-current={live ? 'true' : undefined}
+                  className={
+                    live
+                      ? 'relative flex flex-col rounded-2xl bg-white p-7 text-black shadow-[0_30px_80px_-30px_rgba(254,44,85,0.45)]'
+                      : 'relative flex flex-col rounded-2xl border border-line p-7 opacity-45'
+                  }
+                >
+                  <div className='flex items-center justify-between gap-3'>
+                    <span className='text-[15px] font-semibold'>{tierLabel(i, t.seats)}</span>
+                    {live && (
+                      <span className='rounded-full bg-alert px-3 py-1 text-xs font-semibold text-white'>Current price</span>
                     )}
-                  </li>
-                );
-              })}
-            </ol>
+                    {status === 'sold' && <span className='text-xs font-semibold'>Sold out</span>}
+                  </div>
 
-            <div className='flex flex-col rounded-2xl border border-white/25 bg-white/[0.02] p-8'>
-              <h3 className='font-display text-2xl font-bold'>Lifetime pack</h3>
-              <p className='mt-1 text-slate'>One payment. No subscription.</p>
-              <p className='mt-6 font-display text-[56px] font-extrabold leading-none tracking-tight'>
-                {formatUsd(tier.price)}
-              </p>
-              <ul className='mt-8 space-y-3 text-[15px]'>
-                {[
-                  `All ${count} reaction hooks, clean and watermark-free`,
-                  'Full-quality vertical MP4, the same files I post',
-                  'No sound, so any trending audio fits',
-                  'Use them on as many of your own apps and accounts as you like',
-                  'Download from any device, any time',
-                ].map((f) => (
-                  <li key={f} className='flex gap-3'>
-                    <Check /> {f}
-                  </li>
-                ))}
-              </ul>
-              <CheckoutButton plan='lifetime' className='mt-auto pt-10'>
-                Get lifetime access for {formatUsd(tier.price)}
-              </CheckoutButton>
-              <p className='mt-3 text-center text-sm text-slate'>
-                Instant access to every clip. All sales are final, no refunds.
-              </p>
-            </div>
-          </div>
+                  <p
+                    className={`mt-5 font-display text-[52px] font-extrabold leading-none tracking-tight ${
+                      status === 'sold' ? 'line-through' : ''
+                    }`}
+                  >
+                    {formatUsd(t.price)}
+                  </p>
+
+                  {live && t.seats !== null && seatsLeftInTier !== null ? (
+                    <div className='mt-5'>
+                      <div className='h-2 overflow-hidden rounded-full bg-black/10'>
+                        <div
+                          className='h-full rounded-full bg-alert'
+                          style={{ width: `${((t.seats - seatsLeftInTier) / t.seats) * 100}%` }}
+                        />
+                      </div>
+                      <p className='mt-2 text-sm text-black/60'>
+                        {seatsLeftInTier} of {t.seats} spots left at this price
+                      </p>
+                    </div>
+                  ) : live ? (
+                    <p className='mt-5 text-sm text-black/60'>Final price</p>
+                  ) : (
+                    <p className='mt-5 text-sm'>
+                      {status === 'sold'
+                        ? 'Sold out'
+                        : `Goes up ${formatUsd(Number((t.price - (prev?.price ?? 0)).toFixed(2)))} after ${startsAfter} sales`}
+                    </p>
+                  )}
+
+                  <ul className={`mt-7 space-y-3 text-[15px] ${live ? 'text-black/80' : ''}`}>
+                    {[
+                      `All ${count} reaction hooks, clean and watermark-free`,
+                      'Full-quality vertical MP4, no sound',
+                      'Use on all your own apps and accounts',
+                      'Pay once, download any time',
+                    ].map((f) => (
+                      <li key={f} className='flex gap-3'>
+                        <Check /> {f}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {live ? (
+                    <>
+                      <CheckoutButton plan='lifetime' className='mt-auto pt-8'>
+                        Get lifetime access for {formatUsd(t.price)}
+                      </CheckoutButton>
+                      <p className='mt-3 text-center text-xs text-black/55'>
+                        Instant access to every clip. All sales are final, no refunds.
+                      </p>
+                    </>
+                  ) : (
+                    <p className='mt-auto pt-8 text-center text-sm font-medium'>
+                      {status === 'sold' ? 'This price is gone' : 'Not available yet'}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
 
           {/* Weekly drops */}
           <div className='mt-24'>
@@ -455,7 +451,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <footer className='border-t border-line'>
+      <footer>
         <div className='mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-slate sm:flex-row sm:items-center sm:justify-between'>
           <p>© {new Date().getFullYear()} PicLore</p>
           <div className='flex gap-6'>
