@@ -43,20 +43,22 @@ export function getTierState(sold: number): TierState {
   return { tier: last, tierIndex: LIFETIME_TIERS.length - 1, seatsLeftInTier: null, nextTier: null, sold };
 }
 
-// Weekly drop subscriptions (existing Dodo products, now $10 and $20)
+// Monthly plans (existing Dodo products, now $10 and $20). New hooks arrive weekly.
 export const SUBSCRIPTION_PLANS = {
   PRO: {
-    name: 'Weekly 20',
+    name: 'Monthly 80',
     price: 10,
     regularPrice: 15,
     hooksPerWeek: 20,
+    hooksPerMonth: 80,
     productId: process.env.NEXT_PUBLIC_DODO_PRO_PRODUCT_ID ?? '',
   },
   ULTRA: {
-    name: 'Weekly 100',
+    name: 'Monthly 400',
     price: 20,
     regularPrice: 30,
     hooksPerWeek: 100,
+    hooksPerMonth: 400,
     productId: process.env.NEXT_PUBLIC_DODO_ULTRA_PRODUCT_ID ?? '',
   },
 } as const;
@@ -80,3 +82,7 @@ export function packDeliveryNote(delivered: number, now = new Date()) {
   if (delivered >= PACK_TOTAL || now > PACK_COMPLETE_BY) return null;
   return `${delivered} today · ${PACK_TOTAL - delivered} more by ${PACK_COMPLETE_LABEL}`;
 }
+
+/** "20/week · 80/month" */
+export const planRate = (p: { hooksPerWeek: number; hooksPerMonth: number }) =>
+  `${p.hooksPerWeek}/week · ${p.hooksPerMonth}/month`;

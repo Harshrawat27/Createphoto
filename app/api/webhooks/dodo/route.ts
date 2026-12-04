@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Weekly drop subscriptions
+    // Monthly plans
     if (type === 'subscription.active' || type === 'subscription.renewed') {
       const plan = planFromProduct(data.product_id);
       if (plan && userId) {

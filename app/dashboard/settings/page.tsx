@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getAuthenticatedUser } from '@/lib/get-user';
 import { getStoreUser } from '@/lib/store';
-import { SUBSCRIPTION_PLANS } from '@/lib/pricing';
+import { SUBSCRIPTION_PLANS, planRate } from '@/lib/pricing';
 import { CancelSubscriptionButton } from '@/components/store/CancelSubscriptionButton';
 
 export const dynamic = 'force-dynamic';
@@ -23,9 +23,9 @@ export default async function BillingPage() {
           <dd className='text-slate'>{user.hasLifetime ? 'Owned' : 'Not purchased'}</dd>
         </div>
         <div className='flex items-center justify-between gap-6 p-6'>
-          <dt className='font-semibold'>Weekly plan</dt>
+          <dt className='font-semibold'>Monthly plan</dt>
           <dd className='text-slate'>
-            {sub ? `${sub.hooksPerWeek} hooks a week, $${sub.price}/month` : 'None'}
+            {sub ? `${planRate(sub)}, $${sub.price}/month` : 'None'}
           </dd>
         </div>
       </dl>

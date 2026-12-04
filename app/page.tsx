@@ -11,6 +11,7 @@ import {
   getTierState,
   packDeliveryNote,
   isEarlyPricing,
+  planRate,
 } from '@/lib/pricing';
 import { CheckoutButton } from '@/components/store/CheckoutButton';
 import { NotificationBubble } from '@/components/store/NotificationBubble';
@@ -357,17 +358,17 @@ export default async function Home() {
             })}
           </ol>
 
-          {/* Weekly drops */}
+          {/* Monthly plans */}
           <div className='mt-24'>
             <div className='flex flex-col justify-between gap-4 md:flex-row md:items-end'>
               <div>
                 <h3 className='font-display text-[28px] font-bold tracking-[-0.02em] md:text-[34px]'>
-                  Want fresh hooks every week?
+                  Want fresh hooks every month?
                 </h3>
                 <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
-                  Trends burn out fast. Every week I remake the newest viral
-                  reactions and add them to your library. Subscribers also get
-                  the full lifetime pack.
+                  Trends burn out fast. With a monthly plan, I remake the newest
+                  viral reactions and add them to your library every week. Monthly
+                  plans also include the full lifetime pack.
                 </p>
               </div>
               {early && (
@@ -386,8 +387,9 @@ export default async function Home() {
                     className='flex flex-col rounded-2xl border border-line bg-black p-8'
                   >
                     <h4 className='font-display text-xl font-bold'>
-                      {p.hooksPerWeek} new hooks a week
+                      {p.hooksPerMonth} new hooks a month
                     </h4>
+                    <p className='mt-1 text-sm text-slate'>{planRate(p)}</p>
                     <p className='mt-5 flex items-baseline gap-3'>
                       <span className='font-display text-5xl font-extrabold tracking-tight'>
                         ${p.price}
@@ -401,7 +403,7 @@ export default async function Home() {
                     </p>
                     <ul className='mt-7 space-y-3 text-[15px]'>
                       {[
-                        `${p.hooksPerWeek} newly trending reaction hooks every week`,
+                        `${p.hooksPerMonth} new trending hooks a month (${p.hooksPerWeek} every week)`,
                         `All ${count} clips from the lifetime pack`,
                         'Clean, watermark-free downloads',
                         'Cancel any time from your account',
@@ -416,7 +418,7 @@ export default async function Home() {
                       variant={key === 'ULTRA' ? 'dark' : 'outline'}
                       className='mt-auto pt-8'
                     >
-                      Start {p.hooksPerWeek} a week for ${p.price}/mo
+                      Get {p.hooksPerMonth}/month for ${p.price}
                     </CheckoutButton>
                     <p className='mt-3 text-center text-sm text-slate'>Cancel any time. No refunds on billed periods.</p>
                   </div>
@@ -595,10 +597,10 @@ const FAQ: [string, string][] = [
   ],
   [
     'Can I get a refund?',
-    'No. It’s a digital product: the moment you pay, every clip is unlocked and ready to download, so all sales are final. Weekly plans can be cancelled any time to stop the next charge, but the current period isn’t refunded. If something went wrong with a payment, like a double charge, email us and we’ll sort it out.',
+    'No. It’s a digital product: the moment you pay, every clip is unlocked and ready to download, so all sales are final. Monthly plans can be cancelled any time to stop the next charge, but the current period isn’t refunded. If something went wrong with a payment, like a double charge, email us and we’ll sort it out.',
   ],
   [
-    'How do the weekly plans work?',
-    'Each week new hooks remade from currently trending reactions are added to your library. You also get every clip in the lifetime pack. Cancel from your account and you keep access until the end of the billing period.',
+    'How do the monthly plans work?',
+    'You pay monthly: $10 for 80 new hooks a month (20 a week) or $20 for 400 a month (100 a week). New hooks remade from currently trending reactions land in your library every week, and you also get every clip in the lifetime pack. Cancel from your account and you keep access until the end of the billing month.',
   ],
 ];

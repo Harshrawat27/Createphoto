@@ -102,18 +102,18 @@ export default async function DashboardPage({
 
       {user.plan !== 'ULTRA' && (
         <section id='upgrade' className='mt-20 rounded-2xl border border-line bg-paper p-8'>
-          <h2 className='font-display text-2xl font-bold'>Get new trending hooks every week</h2>
+          <h2 className='font-display text-2xl font-bold'>Get new trending hooks every month</h2>
           <p className='mt-2 max-w-xl text-slate'>
-            Weekly plans add freshly remade reactions to this library and include the full lifetime pack.
+            Monthly plans add freshly remade reactions to this library and include the full lifetime pack.
           </p>
           <div className='mt-6 flex flex-wrap gap-3'>
             {user.plan !== 'PRO' && (
               <CheckoutButton plan='pro' variant='outline'>
-                {SUBSCRIPTION_PLANS.PRO.hooksPerWeek} a week for ${SUBSCRIPTION_PLANS.PRO.price}/mo
+                {SUBSCRIPTION_PLANS.PRO.hooksPerMonth}/month for ${SUBSCRIPTION_PLANS.PRO.price}
               </CheckoutButton>
             )}
             <CheckoutButton plan='ultra' variant='dark'>
-              {SUBSCRIPTION_PLANS.ULTRA.hooksPerWeek} a week for ${SUBSCRIPTION_PLANS.ULTRA.price}/mo
+              {SUBSCRIPTION_PLANS.ULTRA.hooksPerMonth}/month for ${SUBSCRIPTION_PLANS.ULTRA.price}
             </CheckoutButton>
           </div>
         </section>

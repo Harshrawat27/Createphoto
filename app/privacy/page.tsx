@@ -18,7 +18,7 @@ export default function PrivacyPage() {
                 to run your account.
               </p>
               <p>
-                We keep a record of what you bought (lifetime pack or weekly plan) so we can unlock your downloads. We
+                We keep a record of what you bought (lifetime pack or monthly plan) so we can unlock your downloads. We
                 never see or store your card details.
               </p>
               <p>We collect anonymous page-view analytics to understand how the site is used.</p>

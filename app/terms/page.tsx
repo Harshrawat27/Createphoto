@@ -23,7 +23,7 @@ export default function TermsPage() {
           body: (
             <>
               <p>
-                When you buy the lifetime pack or a weekly plan, you get a non-exclusive license to use the clips you
+                When you buy the lifetime pack or a monthly plan, you get a non-exclusive license to use the clips you
                 can access in your own videos, ads and posts, for your own products, apps and accounts, including
                 commercial use.
               </p>
@@ -50,7 +50,7 @@ export default function TermsPage() {
             <>
               <p>
                 Payments are processed by Dodo Payments, which acts as merchant of record. The lifetime pack is a
-                one-time payment. Weekly plans renew monthly until you cancel; after cancelling, you keep access until
+                one-time payment. Monthly plans renew every month until you cancel; after cancelling, you keep access until
                 the end of the paid period.
               </p>
               <p>Lifetime pack prices rise as spots sell. A price you paid is never changed afterwards.</p>
@@ -64,14 +64,14 @@ export default function TermsPage() {
               <p>
                 PicLore is a digital product. As soon as your payment goes through, you get instant access to every
                 clip and can download them all. Because of that, all sales are final and we don’t offer refunds on the
-                lifetime pack or on weekly plans, including partly used billing periods.
+                lifetime pack or on monthly plans, including partly used billing periods.
               </p>
               <p>
                 By completing a purchase you ask for immediate access to the clips and agree that you lose any right to
                 cancel or withdraw from the purchase once access is given.
               </p>
               <p>
-                You can cancel a weekly plan at any time to stop future charges; you keep access until the end of the
+                You can cancel a monthly plan at any time to stop future charges; you keep access until the end of the
                 period you paid for. If you were charged twice by mistake, or can’t access what you paid for, email us
                 and we’ll fix it. Nothing here limits rights you have under the law that can’t be waived.
               </p>

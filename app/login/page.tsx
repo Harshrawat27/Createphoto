@@ -8,8 +8,8 @@ import { Logo } from '@/components/store/Logo';
 
 const PLAN_COPY: Record<string, string> = {
   lifetime: 'Sign in, then you’ll go straight to checkout for the lifetime pack.',
-  pro: 'Sign in, then you’ll go straight to checkout for 20 new hooks a week.',
-  ultra: 'Sign in, then you’ll go straight to checkout for 100 new hooks a week.',
+  pro: 'Sign in, then you’ll go straight to checkout for the monthly plan (80 new hooks a month).',
+  ultra: 'Sign in, then you’ll go straight to checkout for the monthly plan (400 new hooks a month).',
 };
 
 function LoginInner() {
