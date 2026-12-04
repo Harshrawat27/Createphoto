@@ -4,10 +4,20 @@ import prisma from '@/lib/prisma';
 import { getAuthenticatedUser } from '@/lib/get-user';
 import { allowedAccess, getLifetimeTierState, getStoreUser } from '@/lib/store';
 import { signOriginal } from '@/lib/r2';
-import { PACK_COMPLETE_BY, PACK_COMPLETE_LABEL, PACK_TOTAL, SUBSCRIPTION_PLANS, formatUsd } from '@/lib/pricing';
+import {
+  PACK_COMPLETE_BY,
+  PACK_COMPLETE_LABEL,
+  PACK_TOTAL,
+  SUBSCRIPTION_PLANS,
+  formatUsd,
+  isEarlyPricing,
+  packDeliveryNote,
+  planRate,
+} from '@/lib/pricing';
 import { CheckoutButton } from '@/components/store/CheckoutButton';
 import { AutoCheckout } from '@/components/store/AutoCheckout';
 import { LibraryClip } from '@/components/store/LibraryClip';
+import { Paywall, type PaywallData } from '@/components/store/Paywall';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,8 +59,33 @@ export default async function DashboardPage({
   const packDelivered = videos.filter((v) => v.access === 'LIFETIME').length;
   const packFilling = packDelivered < PACK_TOTAL && new Date() <= PACK_COMPLETE_BY;
 
+  const early = isEarlyPricing();
+  const paywall: PaywallData = {
+    lifetime: {
+      price: formatUsd(tierState.tier.price),
+      tierLabel: tierState.tier.seats ? `First ${tierState.tier.seats}` : 'Lifetime',
+      seatsLeft: tierState.seatsLeftInTier,
+      seats: tierState.tier.seats,
+      nextPrice: tierState.nextTier ? formatUsd(tierState.nextTier.price) : null,
+      total: PACK_TOTAL,
+      note: packDeliveryNote(packDelivered),
+    },
+    plans: (['PRO', 'ULTRA'] as const).map((k) => {
+      const p = SUBSCRIPTION_PLANS[k];
+      return {
+        key: k === 'PRO' ? ('pro' as const) : ('ultra' as const),
+        title: `${p.hooksPerMonth} new hooks a month`,
+        rate: planRate(p),
+        price: p.price,
+        regularPrice: early ? p.regularPrice : null,
+      };
+    }),
+    showPlans: { pro: user.plan !== 'PRO', ultra: user.plan !== 'ULTRA' },
+    ownsLifetime: user.hasLifetime,
+  };
+
   return (
-    <div>
+    <Paywall data={paywall}>
       <Suspense>
         <AutoCheckout />
       </Suspense>
@@ -118,6 +153,6 @@ export default async function DashboardPage({
           </div>
         </section>
       )}
-    </div>
+    </Paywall>
   );
 }
