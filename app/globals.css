@@ -84,3 +84,27 @@
 @media (prefers-reduced-motion: reduce) {
   .bubble-in { animation: none; opacity: 1; }
 }
+
+/* Endless clip rows */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee linear infinite;
+  /* half the gap keeps the loop seamless: the track is two copies separated by one gap */
+  padding-right: 0.75rem;
+}
+.marquee-track[data-reverse] {
+  animation-direction: reverse;
+}
+.marquee-row:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .marquee-row { overflow-x: auto; }
+}

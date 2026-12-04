@@ -11,7 +11,7 @@ import {
 } from '@/lib/pricing';
 import { CheckoutButton } from '@/components/store/CheckoutButton';
 import { NotificationBubble } from '@/components/store/NotificationBubble';
-import { AutoClip, ClipGrid, type Clip } from '@/components/store/ClipGrid';
+import { AutoClip, ClipMarquee, type Clip } from '@/components/store/ClipGrid';
 import { Countdown } from '@/components/store/Countdown';
 import { Logo } from '@/components/store/Logo';
 
@@ -181,8 +181,8 @@ export default async function Home() {
       </section>
 
       {/* Library */}
-      <section id='clips' className='mx-auto max-w-6xl px-5 py-24'>
-        <div className='flex flex-col justify-between gap-6 md:flex-row md:items-end'>
+      <section id='clips' className='py-24'>
+        <div className='mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 md:flex-row md:items-end'>
           <div>
             <h2 className='font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
               Every clip in the pack
@@ -196,11 +196,11 @@ export default async function Home() {
             Unlock all {count} for {formatUsd(tier.price)}
           </CheckoutButton>
         </div>
-        <div className='mt-10'>
+        <div className='mt-12'>
           {clips.length > 0 ? (
-            <ClipGrid clips={clips} />
+            <ClipMarquee clips={clips} />
           ) : (
-            <p className='rounded-xl border border-dashed border-line p-10 text-center text-slate'>
+            <p className='mx-auto max-w-6xl rounded-xl border border-dashed border-line p-10 text-center text-slate'>
               Previews are uploading. Check back in a few minutes.
             </p>
           )}

@@ -60,3 +60,34 @@ export function ClipGrid({ clips }: { clips: Clip[] }) {
     </ul>
   );
 }
+
+/** Two endless rows of clips drifting in opposite directions. Hover a row to pause it. */
+export function ClipMarquee({ clips }: { clips: Clip[] }) {
+  const rows = [clips.filter((_, i) => i % 2 === 0), clips.filter((_, i) => i % 2 === 1)].filter((r) => r.length);
+  return (
+    <div className='marquee-mask flex flex-col gap-3 overflow-hidden' aria-label={`${clips.length} preview clips`}>
+      {rows.map((row, r) => (
+        <div key={r} className='marquee-row overflow-hidden'>
+          <ul
+            className='marquee-track flex w-max gap-3'
+            data-reverse={r === 1 ? '' : undefined}
+            style={{ animationDuration: `${row.length * 5}s` }}
+          >
+            {[...row, ...row].map((clip, i) => (
+              <li
+                key={`${clip.slug}-${i}`}
+                aria-hidden={i >= row.length || undefined}
+                className='relative aspect-[9/16] w-[150px] shrink-0 overflow-hidden rounded-xl bg-ink/10 md:w-[190px]'
+              >
+                <AutoClip clip={clip} />
+                <span className='pointer-events-none absolute bottom-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums'>
+                  {clip.duration.toFixed(0)}s
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
