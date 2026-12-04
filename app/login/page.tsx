@@ -39,7 +39,7 @@ function LoginInner() {
                 callbackURL: validPlan ? `/dashboard?checkout=${validPlan}` : '/dashboard',
               });
             }}
-            className='mt-8 flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-paper text-[15px] font-semibold hover:border-ink/40 disabled:opacity-60'
+            className='mt-8 flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-paper text-[15px] font-semibold hover:border-white/40 disabled:opacity-60'
           >
             <GoogleIcon />
             {loading ? 'Opening Google…' : 'Continue with Google'}

@@ -25,7 +25,7 @@ export function AutoCheckout() {
     });
   }, [plan, router]);
 
-  if (error) return <p role='alert' className='mb-6 rounded-xl bg-alert/10 p-4 text-alert-deep'>{error}</p>;
+  if (error) return <p role='alert' className='mb-6 rounded-xl bg-alert/15 p-4 text-alert'>{error}</p>;
   if (plan && !error) return <p className='mb-6 rounded-xl bg-paper p-4 text-slate'>Opening checkout…</p>;
   return null;
 }

@@ -86,7 +86,7 @@ export default async function Home() {
             </Link>
             <a
               href='#pricing'
-              className='hidden h-10 items-center rounded-full bg-ink px-5 text-sm font-semibold text-white hover:bg-black sm:inline-flex'
+              className='hidden h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-black hover:bg-white/85 sm:inline-flex'
             >
               Get the clips
             </a>
@@ -112,7 +112,7 @@ export default async function Home() {
             </CheckoutButton>
             <a
               href='#clips'
-              className='text-[15px] font-semibold text-ink underline decoration-line underline-offset-4 hover:decoration-ink'
+              className='text-[15px] font-semibold text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white'
             >
               Watch the previews
             </a>
@@ -128,7 +128,7 @@ export default async function Home() {
       </section>
 
       {/* The format */}
-      <section className='border-y border-line bg-paper'>
+      <section className='border-t border-line'>
         <div className='mx-auto max-w-6xl px-5 py-20'>
           <h2 className='max-w-2xl font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
             The hook-and-demo format app marketers use on TikTok
@@ -168,7 +168,7 @@ export default async function Home() {
       </section>
 
       {/* Proof */}
-      <section id='proof' className='bg-ink text-white'>
+      <section id='proof' className='border-y border-line bg-paper text-white'>
         <div className='mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 md:grid-cols-[0.8fr_1fr]'>
           <div className='mx-auto w-full max-w-[300px] overflow-hidden rounded-[2.2rem] border-[6px] border-white/10 bg-black'>
             <video
@@ -274,9 +274,9 @@ export default async function Home() {
                     key={t.id}
                     className={
                       status === 'live'
-                        ? 'bg-ink p-6 text-white'
+                        ? 'bg-white p-6 text-black'
                         : status === 'sold'
-                        ? 'bg-mist/60 p-6 text-slate'
+                        ? 'bg-white/[0.03] p-6 text-slate'
                         : 'p-6'
                     }
                   >
@@ -298,7 +298,7 @@ export default async function Home() {
                       t.seats !== null &&
                       seatsLeftInTier !== null && (
                         <div className='mt-4'>
-                          <div className='h-2 overflow-hidden rounded-full bg-white/15'>
+                          <div className='h-2 overflow-hidden rounded-full bg-black/10'>
                             <div
                               className='h-full rounded-full bg-alert'
                               style={{
@@ -308,7 +308,7 @@ export default async function Home() {
                               }}
                             />
                           </div>
-                          <p className='mt-2 text-sm text-white/75'>
+                          <p className='mt-2 text-sm text-black/60'>
                             {seatsLeftInTier} of {t.seats} spots left at this
                             price
                           </p>
@@ -322,7 +322,7 @@ export default async function Home() {
               })}
             </ol>
 
-            <div className='flex flex-col rounded-2xl border-2 border-ink p-8'>
+            <div className='flex flex-col rounded-2xl border border-white/25 bg-white/[0.02] p-8'>
               <h3 className='font-display text-2xl font-bold'>Lifetime pack</h3>
               <p className='mt-1 text-slate'>One payment. No subscription.</p>
               <p className='mt-6 font-display text-[56px] font-extrabold leading-none tracking-tight'>
@@ -361,7 +361,7 @@ export default async function Home() {
                 </p>
               </div>
               {early && (
-                <p className='inline-flex self-start rounded-full bg-alert/10 px-4 py-2 text-sm font-semibold text-alert-deep md:self-auto'>
+                <p className='inline-flex self-start rounded-full bg-alert/15 px-4 py-2 text-sm font-semibold text-alert md:self-auto'>
                   <Countdown until={EARLY_PRICING_ENDS.toISOString()} />
                 </p>
               )}
@@ -373,7 +373,7 @@ export default async function Home() {
                 return (
                   <div
                     key={key}
-                    className='flex flex-col rounded-2xl border border-line bg-mist/50 p-8'
+                    className='flex flex-col rounded-2xl border border-line bg-black p-8'
                   >
                     <h4 className='font-display text-xl font-bold'>
                       {p.hooksPerWeek} new hooks a week
@@ -509,10 +509,10 @@ function HeroFeed({ clips }: { clips: Clip[] }) {
       {frames.map((f, i) => (
         <div
           key={i}
-          className={`relative w-[31%] max-w-[180px] self-start ${f.offset}`}
+          className={`relative z-10 w-[31%] max-w-[180px] self-start ${f.offset}`}
           style={{ transform: `rotate(${f.rotate})` }}
         >
-          <div className='aspect-[9/16] overflow-hidden rounded-[1.4rem] border-4 border-paper bg-ink/10 shadow-[0_30px_60px_-25px_rgba(27,29,42,0.45)]'>
+          <div className='aspect-[9/16] overflow-hidden rounded-[1.4rem] border border-white/15 bg-white/5 shadow-[0_30px_80px_-30px_rgba(254,44,85,0.35)]'>
             {clips[i] && <AutoClip clip={clips[i]} eager />}
           </div>
           <div className='absolute -bottom-6 left-1/2 -translate-x-1/2 scale-[0.62] sm:scale-75 md:scale-90'>

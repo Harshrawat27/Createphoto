@@ -40,7 +40,7 @@ export function LibraryClip({
         {locked ? (
           <a href='#upgrade' className='text-sm font-semibold text-slate hover:text-ink'>Locked</a>
         ) : (
-          <a href={`/api/download/${slug}`} className='text-sm font-semibold text-alert-deep hover:underline'>
+          <a href={`/api/download/${slug}`} className='text-sm font-semibold text-alert hover:underline'>
             Download
           </a>
         )}

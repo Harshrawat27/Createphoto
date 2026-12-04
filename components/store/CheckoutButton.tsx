@@ -54,14 +54,14 @@ export function CheckoutButton({
         className={cn(
           'inline-flex h-13 items-center justify-center rounded-full px-7 text-[15px] font-semibold transition-colors disabled:opacity-60 cursor-pointer',
           variant === 'primary' && 'bg-alert text-white hover:bg-alert-deep',
-          variant === 'dark' && 'bg-ink text-white hover:bg-black',
-          variant === 'outline' && 'border border-ink/20 bg-paper text-ink hover:border-ink/50'
+          variant === 'dark' && 'bg-white text-black hover:bg-white/85',
+          variant === 'outline' && 'border border-white/20 bg-transparent text-ink hover:border-white/50'
         )}
       >
         {loading ? 'Opening checkout…' : children}
       </button>
       {error && (
-        <p role='alert' className='text-sm text-alert-deep'>
+        <p role='alert' className='text-sm text-alert'>
           {error}
         </p>
       )}

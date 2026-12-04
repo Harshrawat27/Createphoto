@@ -24,13 +24,13 @@
   --color-card-foreground: var(--card-foreground);
 
   /* Store palette */
-  --color-mist: #eceef3;
-  --color-paper: #ffffff;
-  --color-ink: #1b1d2a;
-  --color-slate: #5d6273;
-  --color-line: #d8dbe3;
+  --color-mist: #000000; /* page */
+  --color-paper: #0c0c0f; /* raised surface */
+  --color-ink: #f5f5f7; /* primary text */
+  --color-slate: #9a9aa8;
+  --color-line: #232329;
   --color-alert: #fe2c55; /* TikTok notification pink, straight from the proof screenshots */
-  --color-alert-deep: #d9133d;
+  --color-alert-deep: #e0103d;
   --color-graph: #2f6bff; /* analytics graph blue */
 
   --radius: 0.75rem;
@@ -41,25 +41,28 @@
 }
 
 :root {
-  --background: #eceef3;
-  --foreground: #1b1d2a;
+  --background: #000000;
+  --foreground: #f5f5f7;
   --primary: #fe2c55;
   --primary-foreground: #ffffff;
-  --secondary: #ffffff;
-  --secondary-foreground: #1b1d2a;
-  --muted: #e2e5ec;
-  --muted-foreground: #5d6273;
-  --accent: #e2e5ec;
-  --accent-foreground: #1b1d2a;
-  --card: #ffffff;
-  --card-foreground: #1b1d2a;
-  --border: #d8dbe3;
-  --ring: #2f6bff;
+  --secondary: #0c0c0f;
+  --secondary-foreground: #f5f5f7;
+  --muted: #16161a;
+  --muted-foreground: #9a9aa8;
+  --accent: #16161a;
+  --accent-foreground: #f5f5f7;
+  --card: #0c0c0f;
+  --card-foreground: #f5f5f7;
+  --border: #232329;
+  --ring: #fe2c55;
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+  html {
+    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground font-sans;

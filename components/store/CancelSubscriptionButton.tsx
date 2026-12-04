@@ -16,7 +16,7 @@ export function CancelSubscriptionButton() {
           <span className='text-[15px]'>Cancel your weekly plan at the end of this billing period?</span>
           <button
             type='button'
-            className='cursor-pointer rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white'
+            className='cursor-pointer rounded-full bg-white px-5 py-2 text-sm font-semibold text-black'
             onClick={async () => {
               setState('loading');
               const res = await fetch('/api/cancel-subscription', { method: 'POST' });
@@ -34,12 +34,12 @@ export function CancelSubscriptionButton() {
           type='button'
           disabled={state === 'loading'}
           onClick={() => setState('confirm')}
-          className='cursor-pointer self-start rounded-full border border-line bg-paper px-5 py-2 text-sm font-semibold hover:border-ink/40'
+          className='cursor-pointer self-start rounded-full border border-line bg-paper px-5 py-2 text-sm font-semibold hover:border-white/40'
         >
           {state === 'loading' ? 'Cancelling…' : 'Cancel weekly plan'}
         </button>
       )}
-      {state === 'error' && <p role='alert' className='text-sm text-alert-deep'>Couldn’t cancel the plan. Try again, or email support.</p>}
+      {state === 'error' && <p role='alert' className='text-sm text-alert'>Couldn’t cancel the plan. Try again, or email support.</p>}
     </div>
   );
 }
