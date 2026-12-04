@@ -14,7 +14,12 @@ export async function startCheckout(plan: Plan): Promise<{ redirect?: string; er
   });
   if (res.status === 401) return { redirect: `/login?plan=${plan}` };
   const json = await res.json().catch(() => ({}));
-  if (!res.ok || !json.url) return { error: json.error || 'Could not start checkout. Try again.' };
+  if (!res.ok || !json.url) {
+    const base = json.error || 'Could not start checkout. Try again.';
+    // Show the payment provider's exact reason when the server passes it on.
+    const reason = json.detail?.message ? ` Dodo says: ${json.detail.message}` : '';
+    return { error: base + reason };
+  }
   return { redirect: json.url };
 }
 
