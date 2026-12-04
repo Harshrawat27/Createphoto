@@ -3,11 +3,14 @@
   processed/poster/<slug>.jpg    watermarked poster frame (public)
   processed/original/<slug>.mp4  muted, untouched video stream (private)
   processed/manifest.json
-Usage: python3 process_videos.py SRC_DIR
+Usage: python3 process_videos.py SRC_DIR [--redo-previews]
+  --redo-previews  rebuild watermarked previews and posters (e.g. after changing the watermark);
+                   clean originals are left untouched
 """
 import sys, os, json, subprocess, re, glob
 
 SRC = sys.argv[1]
+REDO = "--redo-previews" in sys.argv
 OUT = os.path.join(SRC, "processed")
 WM = os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_watermark.py")
 for d in ("preview", "poster", "original"):
@@ -29,6 +32,7 @@ manifest_path = os.path.join(OUT, "manifest.json")
 old = json.load(open(manifest_path)) if os.path.exists(manifest_path) else []
 slug_of = {m["source"]: m["slug"] for m in old}
 next_n = max([int(m["slug"].split("-")[1]) for m in old] or [0]) + 1
+REDO_WM = {}
 manifest = []
 for i, f in enumerate(files, 1):
     src_name = os.path.basename(f)
@@ -45,15 +49,16 @@ for i, f in enumerate(files, 1):
     if not os.path.exists(og):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-an", "-c:v", "copy",
                         "-movflags", "+faststart", og], check=True)
-    if not os.path.exists(pv):
+    if REDO or not os.path.exists(pv):
         wm = f"/tmp/wm_{nw}x{nh}.png"
-        if not os.path.exists(wm):
+        if REDO_WM.setdefault(wm, REDO) or not os.path.exists(wm):
+            REDO_WM[wm] = False
             subprocess.run(["python3", WM, str(nw), str(nh), wm], check=True)
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f, "-i", wm, "-filter_complex",
             f"[0:v]scale={nw}:{nh}[v];[v][1:v]overlay=0:0", "-an", "-c:v", "libx264",
             "-preset", "veryfast", "-crf", "24", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", pv], check=True)
-    if not os.path.exists(po):
+    if REDO or not os.path.exists(po):
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(min(1.0, dur / 2)), "-i", pv,
             "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4", po], check=True)
     manifest.append({"slug": slug, "source": os.path.basename(f), "width": w, "height": h,

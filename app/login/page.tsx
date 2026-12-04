@@ -25,7 +25,7 @@ function LoginInner() {
       </header>
       <main className='flex flex-1 items-center justify-center px-5 pb-24'>
         <div className='w-full max-w-sm rounded-2xl border border-line bg-paper p-8'>
-          <h1 className='font-display text-3xl font-bold tracking-tight'>Sign in to PicLore</h1>
+          <h1 className='font-display text-3xl font-bold tracking-tight'>Sign in to ViralUGCHook</h1>
           <p className='mt-3 text-[15px] leading-relaxed text-slate'>
             {validPlan ? PLAN_COPY[validPlan] : 'Your downloads and plan live in your account.'}
           </p>

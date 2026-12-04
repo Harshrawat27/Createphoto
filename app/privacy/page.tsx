@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/store/LegalPage';
 
-export const metadata: Metadata = { title: 'Privacy Policy | PicLore' };
+export const metadata: Metadata = { title: 'Privacy Policy | ViralUGCHook' };
 
 export default function PrivacyPage() {
   return (

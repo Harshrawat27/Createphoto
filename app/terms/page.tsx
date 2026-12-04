@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { LegalPage } from '@/components/store/LegalPage';
 
-export const metadata: Metadata = { title: 'Terms of Service | PicLore' };
+export const metadata: Metadata = { title: 'Terms of Service | ViralUGCHook' };
 
 export default function TermsPage() {
   return (
@@ -10,10 +10,10 @@ export default function TermsPage() {
       updated='December 4, 2026'
       sections={[
         {
-          heading: 'What PicLore is',
+          heading: 'What ViralUGCHook is',
           body: (
             <p>
-              PicLore sells a library of short, silent, AI-generated reaction video clips for use in social media
+              ViralUGCHook sells a library of short, silent, AI-generated reaction video clips for use in social media
               marketing. By creating an account or buying, you agree to these terms.
             </p>
           ),
@@ -62,7 +62,7 @@ export default function TermsPage() {
           body: (
             <>
               <p>
-                PicLore is a digital product. As soon as your payment goes through, you get instant access to every
+                ViralUGCHook is a digital product. As soon as your payment goes through, you get instant access to every
                 clip and can download them all. Because of that, all sales are final and we don’t offer refunds on the
                 lifetime pack or on monthly plans, including partly used billing periods.
               </p>

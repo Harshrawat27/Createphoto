@@ -1,11 +1,11 @@
-"""Create a transparent PNG watermark (small diagonal repeated 'PicLore') sized to a video.
+"""Create a transparent PNG watermark (small diagonal repeated 'ViralUGCHook') sized to a video.
 Usage: python3 make_watermark.py WIDTH HEIGHT OUT.png
 """
 import sys, math
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
-TEXT = "PicLore"
+TEXT = "ViralUGCHook"
 ANGLE = 30          # degrees, counter-clockwise
 SMALL_ALPHA = 56    # 0-255 (~22%)
 

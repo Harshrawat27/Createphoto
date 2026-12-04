@@ -2,7 +2,8 @@
 //
 //   node --env-file=.env.local scripts/upload-videos.mjs ~/Desktop/tiktok_sell/processed [--access=LIFETIME]
 //
-// Public bucket  (R2_BUCKET_NAME):         videos/preview/<slug>.mp4, videos/poster/<slug>.jpg
+// Public bucket  (R2_BUCKET_NAME):         videos/v2/preview/<slug>.mp4, videos/v2/poster/<slug>.jpg
+//   (v2 = ViralUGCHook watermark; bump PUBLIC_PREFIX whenever previews are rebuilt so caches refresh)
 // Private bucket (R2_PRIVATE_BUCKET_NAME): originals/<slug>.mp4
 // Safe to re-run: files and rows are overwritten/upserted by slug.
 
@@ -28,6 +29,7 @@ const s3 = new S3Client({
 });
 const prisma = new PrismaClient();
 const publicBase = process.env.R2_PUBLIC_URL.replace(/\/$/, '');
+const PUBLIC_PREFIX = 'videos/v2';
 
 async function put(bucket, key, file, type) {
   try {
@@ -43,8 +45,8 @@ async function put(bucket, key, file, type) {
 const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
 let n = 0;
 for (const v of manifest) {
-  const previewKey = `videos/preview/${v.slug}.mp4`;
-  const posterKey = `videos/poster/${v.slug}.jpg`;
+  const previewKey = `${PUBLIC_PREFIX}/preview/${v.slug}.mp4`;
+  const posterKey = `${PUBLIC_PREFIX}/poster/${v.slug}.jpg`;
   const originalKey = `originals/${v.slug}.mp4`;
 
   await put(process.env.R2_BUCKET_NAME, previewKey, join(dir, 'preview', `${v.slug}.mp4`), 'video/mp4');

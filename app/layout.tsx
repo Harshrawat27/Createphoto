@@ -15,17 +15,17 @@ const body = Figtree({
   weight: ['400', '500', '600', '700'],
 });
 
-const title = 'PicLore: viral reaction hooks for TikTok app marketing';
+const title = 'ViralUGCHook: viral reaction hooks for TikTok app marketing';
 const description =
   'Silent reaction hooks remade from TikTok videos that already went viral. Put one before your app demo, add a trending sound, post.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.picloreai.com'),
+  metadataBase: new URL('https://viralugchook.com'),
   title,
   description,
-  openGraph: { title, description, type: 'website' },
+  applicationName: 'ViralUGCHook',
+  openGraph: { title, description, type: 'website', siteName: 'ViralUGCHook', url: 'https://viralugchook.com' },
   twitter: { card: 'summary_large_image', title, description },
-  verification: { google: 'xQnRBkS7E_WPnRSys4-YqAsUNkE7U1P78_7SrsB7Fro' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

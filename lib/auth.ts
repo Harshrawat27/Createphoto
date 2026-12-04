@@ -16,6 +16,8 @@ export const auth = betterAuth({
 
   trustedOrigins: [
     'http://localhost:3000',
+    'https://viralugchook.com',
+    'https://www.viralugchook.com',
     'https://www.picloreai.com',
     'https://picloreai.com',
   ],

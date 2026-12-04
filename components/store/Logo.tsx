@@ -10,7 +10,7 @@ export function Logo({ href = '/' }: { href?: string }) {
           fill='#fff'
         />
       </svg>
-      PicLore
+      ViralUGCHook
     </Link>
   );
 }

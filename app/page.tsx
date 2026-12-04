@@ -468,7 +468,7 @@ export default async function Home() {
 
       <footer>
         <div className='mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-slate sm:flex-row sm:items-center sm:justify-between'>
-          <p>© {new Date().getFullYear()} PicLore</p>
+          <p>© {new Date().getFullYear()} ViralUGCHook</p>
           <div className='flex gap-6'>
             <Link href='/privacy' className='hover:text-ink'>
               Privacy

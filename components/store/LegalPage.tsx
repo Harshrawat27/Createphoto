@@ -31,7 +31,7 @@ export function LegalPage({
           <a href='mailto:harshrawat.dev@gmail.com' className='font-medium text-ink underline underline-offset-2'>
             harshrawat.dev@gmail.com
           </a>
-          . <Link href='/' className='underline underline-offset-2'>Back to PicLore</Link>
+          . <Link href='/' className='underline underline-offset-2'>Back to ViralUGCHook</Link>
         </p>
       </main>
     </div>
