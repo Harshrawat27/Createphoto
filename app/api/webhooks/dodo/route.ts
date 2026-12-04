@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dodoClient } from '@/lib/dodo-payment';
 import prisma from '@/lib/prisma';
-import { LIFETIME_TIERS } from '@/lib/pricing';
+import { LIFETIME_TIERS, SUBSCRIPTION_PLANS } from '@/lib/pricing';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,8 +9,8 @@ type AnyEvent = { type?: string; event_type?: string; data?: any };
 
 const planFromProduct = (productId?: string): 'PRO' | 'ULTRA' | null => {
   if (!productId) return null;
-  if (productId === process.env.NEXT_PUBLIC_DODO_PRO_PRODUCT_ID) return 'PRO';
-  if (productId === process.env.NEXT_PUBLIC_DODO_ULTRA_PRODUCT_ID) return 'ULTRA';
+  if (productId === SUBSCRIPTION_PLANS.PRO.productId) return 'PRO';
+  if (productId === SUBSCRIPTION_PLANS.ULTRA.productId) return 'ULTRA';
   return null;
 };
 

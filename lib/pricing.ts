@@ -7,10 +7,11 @@ export type LifetimeTier = {
   productId: string;
 };
 
+// Product IDs come from Vercel env vars; the fallbacks are the ViralUGCHook Dodo business's products.
 export const LIFETIME_TIERS: LifetimeTier[] = [
-  { id: 'tier1', price: 4.99, seats: 10, productId: 'pdt_0NtL2onnnKOqqrIahlHci' },
-  { id: 'tier2', price: 7.99, seats: 20, productId: 'pdt_0NtL2xNQy4gMV13xWG7fM' },
-  { id: 'tier3', price: 9.99, seats: null, productId: 'pdt_0NtL6hYOVxB8I9zY42QyY' },
+  { id: 'tier1', price: 4.99, seats: 10, productId: process.env.NEXT_PUBLIC_DODO_LIFETIME_1_PRODUCT_ID || 'pdt_0NtMkmqTSNqplEPOZfEC7' },
+  { id: 'tier2', price: 7.99, seats: 20, productId: process.env.NEXT_PUBLIC_DODO_LIFETIME_2_PRODUCT_ID || 'pdt_0NtMkmslVSAAES1UEp7Ld' },
+  { id: 'tier3', price: 9.99, seats: null, productId: process.env.NEXT_PUBLIC_DODO_LIFETIME_3_PRODUCT_ID || 'pdt_0NtMkmufMaIo3P2vvaLbp' },
 ];
 
 export const LIFETIME_PRODUCT_IDS = LIFETIME_TIERS.map((t) => t.productId);
@@ -51,7 +52,7 @@ export const SUBSCRIPTION_PLANS = {
     regularPrice: 15,
     hooksPerWeek: 20,
     hooksPerMonth: 80,
-    productId: process.env.NEXT_PUBLIC_DODO_PRO_PRODUCT_ID ?? '',
+    productId: process.env.NEXT_PUBLIC_DODO_PRO_PRODUCT_ID || 'pdt_0NtMkmwoJlkCXew02iGvp',
   },
   ULTRA: {
     name: 'Monthly 400',
@@ -59,7 +60,7 @@ export const SUBSCRIPTION_PLANS = {
     regularPrice: 30,
     hooksPerWeek: 100,
     hooksPerMonth: 400,
-    productId: process.env.NEXT_PUBLIC_DODO_ULTRA_PRODUCT_ID ?? '',
+    productId: process.env.NEXT_PUBLIC_DODO_ULTRA_PRODUCT_ID || 'pdt_0NtMkmy9Oud2DslQIIeO9',
   },
 } as const;
 
