@@ -49,7 +49,15 @@ export async function POST(req: Request) {
     );
     return NextResponse.json({ url: checkout.checkout_url });
   } catch (error) {
-    console.error('Error creating checkout session:', error);
-    return NextResponse.json({ error: 'Could not start checkout. Try again.' }, { status: 500 });
+    const e = error as { status?: number; message?: string };
+    console.error('Error creating checkout session:', productId, e?.status, e?.message);
+    return NextResponse.json(
+      {
+        error: 'Could not start checkout. Try again.',
+        // Provider reason (no secrets) so failures can be diagnosed from the browser.
+        detail: { status: e?.status ?? null, message: String(e?.message ?? '').slice(0, 300), mode: process.env.DODO_PAYMENTS_ENVIRONMENT || 'test_mode (default)' },
+      },
+      { status: 500 }
+    );
   }
 }
