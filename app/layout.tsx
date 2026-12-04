@@ -23,7 +23,6 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://www.picloreai.com'),
   title,
   description,
-  icons: { icon: '/logo.png', apple: '/logo.png' },
   openGraph: { title, description, type: 'website' },
   twitter: { card: 'summary_large_image', title, description },
   verification: { google: 'xQnRBkS7E_WPnRSys4-YqAsUNkE7U1P78_7SrsB7Fro' },
