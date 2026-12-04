@@ -96,22 +96,22 @@ export default async function Home() {
 
       {/* Hero */}
       <section
-        className='relative overflow-hidden'
-        style={{ background: 'radial-gradient(60% 45% at 50% 100%, rgba(254,44,85,0.22), transparent 70%)' }}
+        className='relative'
+        style={{ background: 'radial-gradient(55% 40% at 50% 78%, rgba(254,44,85,0.2), transparent 70%)' }}
       >
-        <div className='mx-auto flex max-w-6xl flex-col items-center px-5 pt-16 text-center md:pt-24'>
+        <div className='mx-auto flex max-w-6xl flex-col items-center px-5 pt-12 text-center md:pt-14'>
           <h1 className='font-display text-[44px] font-extrabold leading-[1.02] tracking-[-0.03em] md:text-[60px] lg:text-[72px]'>
             Your app is fine.{' '}
             <br className='hidden md:block' />
             Your first two seconds aren&apos;t.
           </h1>
-          <p className='mt-6 max-w-[36rem] text-lg leading-relaxed text-slate'>
+          <p className='mt-5 max-w-[38rem] text-lg leading-relaxed text-slate'>
             {count} silent reaction hooks, remade from TikTok videos that
             already went viral. Put one in front of your app demo, add a
             trending sound, and post. Viewers stop scrolling, and your app gets
             seen.
           </p>
-          <div className='mt-9 flex flex-col items-center gap-4 sm:flex-row'>
+          <div className='mt-7 flex flex-col items-center gap-4 sm:flex-row'>
             <CheckoutButton plan='lifetime'>
               Get all {count} clips for {formatUsd(tier.price)}
             </CheckoutButton>
@@ -130,8 +130,6 @@ export default async function Home() {
         </div>
 
         <HeroFeed clips={heroClips} />
-        {/* fade the cropped clips into the page */}
-        <div aria-hidden className='pointer-events-none absolute inset-x-0 bottom-0 z-20 h-24 bg-gradient-to-t from-mist to-transparent' />
       </section>
 
       {/* The format */}
@@ -504,21 +502,20 @@ function SeatLine({
 
 function HeroFeed({ clips }: { clips: Clip[] }) {
   const frames = [
-    { rotate: '-5deg', offset: 'mt-10 md:mt-14', bubble: NOTIFICATIONS[1], delay: 350 },
+    { rotate: '-5deg', offset: 'mt-8 md:mt-10', bubble: NOTIFICATIONS[1], delay: 350 },
     { rotate: '0deg', offset: 'mt-0', bubble: NOTIFICATIONS[0], delay: 650 },
-    { rotate: '5deg', offset: 'mt-10 md:mt-14', bubble: NOTIFICATIONS[3], delay: 950 },
+    { rotate: '5deg', offset: 'mt-8 md:mt-10', bubble: NOTIFICATIONS[3], delay: 950 },
   ];
-  // The section crops the frames so roughly 60% of each clip shows.
-  return (
+    return (
     <div
-      className='relative mx-auto mt-20 h-[130px] max-w-4xl px-5 sm:h-[210px] md:mt-24 md:h-[280px]'
+      className='relative mx-auto mt-14 max-w-4xl px-5 pb-20 md:mt-16 md:pb-24'
       aria-label='Example reaction hooks'
     >
-      <div className='relative flex h-full justify-center gap-3 md:gap-6'>
+      <div className='relative flex justify-center gap-3 md:gap-6'>
         {frames.map((f, i) => (
           <div
             key={i}
-            className={`relative z-10 w-[30%] max-w-[250px] self-start ${f.offset}`}
+            className={`relative z-10 w-[30%] max-w-[min(220px,24vh)] self-start ${f.offset}`}
             style={{ transform: `rotate(${f.rotate})` }}
           >
             <div className='absolute bottom-full left-1/2 mb-1 -translate-x-1/2 scale-[0.6] sm:mb-2 sm:scale-75 md:scale-90'>
