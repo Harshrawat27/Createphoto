@@ -7,7 +7,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title='Privacy Policy'
-      updated='December 4, 2026'
+      updated='December 5, 2026'
       sections={[
         {
           heading: 'What we collect',
@@ -16,10 +16,6 @@ export default function PrivacyPage() {
               <p>
                 When you sign in with Google we receive your name, email address and profile picture. We store these
                 to run your account.
-              </p>
-              <p>
-                We keep a record of what you bought (lifetime pack or monthly plan) so we can unlock your downloads. We
-                never see or store your card details.
               </p>
               <p>We collect anonymous page-view analytics to understand how the site is used.</p>
             </>
@@ -30,7 +26,7 @@ export default function PrivacyPage() {
           body: (
             <ul className='list-disc space-y-2 pl-5'>
               <li>Google, for sign-in</li>
-              <li>Dodo Payments, for checkout, billing and tax (as merchant of record)</li>
+              <li>Dodo Payments, if you make a payment (as merchant of record)</li>
               <li>Vercel, for hosting and analytics</li>
               <li>Cloudflare, for storing and delivering the video files</li>
               <li>Our database host, for your account record</li>

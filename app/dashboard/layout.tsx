@@ -16,7 +16,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <Logo href='/dashboard' />
             <div className='flex gap-6 text-[15px] font-medium text-slate'>
               <Link href='/dashboard' className='hover:text-ink'>Library</Link>
-              <Link href='/dashboard/settings' className='hover:text-ink'>Billing</Link>
             </div>
           </div>
           <div className='flex items-center gap-4'>
