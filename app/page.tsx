@@ -39,7 +39,6 @@ export default async function Home() {
     poster: v.posterUrl,
     duration: v.duration,
   }));
-  const count = clips.length || 50;
   const heroClips = clips.slice(0, 3);
 
   return (
@@ -88,12 +87,12 @@ export default async function Home() {
             Your first two seconds aren&apos;t.
           </h1>
           <p className='mt-5 max-w-[38rem] text-lg leading-relaxed text-slate'>
-            {count} silent reaction clips, made with AI from reactions that
+            Silent reaction clips, made with AI from reactions that
             took off on TikTok. Free to download. Put one in front of your app
             demo, add a trending sound, and post.
           </p>
           <div className='mt-7 flex flex-col items-center gap-4 sm:flex-row sm:items-start'>
-            <DownloadButton>Download all {count} free</DownloadButton>
+            <DownloadButton>Download free</DownloadButton>
             <a
               href='#clips'
               className='text-[15px] font-semibold text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white sm:inline-flex sm:h-13 sm:items-center'
@@ -214,7 +213,7 @@ export default async function Home() {
               whatever sound is trending.
             </p>
           </div>
-          <DownloadButton variant='light'>Download all {count} free</DownloadButton>
+          <DownloadButton variant='light'>Download free</DownloadButton>
         </div>
         <div className='mt-12'>
           {clips.length > 0 ? (
@@ -256,7 +255,7 @@ export default async function Home() {
           <h2 className='max-w-xl font-display text-[34px] font-extrabold leading-tight tracking-[-0.02em] md:text-[44px]'>
             Stop the scroll before your demo starts.
           </h2>
-          <DownloadButton variant='dark'>Download all {count} free</DownloadButton>
+          <DownloadButton variant='dark'>Download free</DownloadButton>
         </div>
       </section>
 

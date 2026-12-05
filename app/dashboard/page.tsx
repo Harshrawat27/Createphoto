@@ -37,7 +37,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className='font-display text-[34px] font-bold tracking-[-0.02em]'>Your library</h1>
           <p className='mt-2 text-slate'>
-            {items.length} clips, free to download. Hover to preview, click Download for the clean MP4.
+            Free to download. Hover to preview, click Download for the clean MP4.
           </p>
         </div>
         <a
