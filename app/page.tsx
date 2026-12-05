@@ -88,8 +88,8 @@ export default async function Home() {
             Your first two seconds aren&apos;t.
           </h1>
           <p className='mt-5 max-w-[38rem] text-lg leading-relaxed text-slate'>
-            {count} silent reaction hooks, remade from TikTok videos that
-            already went viral. Free to download. Put one in front of your app
+            {count} silent reaction clips, made with AI from reactions that
+            took off on TikTok. Free to download. Put one in front of your app
             demo, add a trending sound, and post.
           </p>
           <div className='mt-7 flex flex-col items-center gap-4 sm:flex-row sm:items-start'>
@@ -209,9 +209,9 @@ export default async function Home() {
               Every clip in the pack
             </h2>
             <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
-              These are watermarked previews. Your free download is the clean,
-              full-quality vertical MP4, with no sound so you can add any
-              trending audio.
+              Watermarked here, clean in your dashboard. Each download is a
+              full-resolution vertical MP4 with the audio stripped, ready for
+              whatever sound is trending.
             </p>
           </div>
           <DownloadButton variant='light'>Download all {count} free</DownloadButton>
@@ -254,7 +254,7 @@ export default async function Home() {
       <section className='px-5 pb-24'>
         <div className='mx-auto flex max-w-6xl flex-col items-start gap-8 rounded-3xl bg-alert px-8 py-14 text-white md:flex-row md:items-center md:justify-between md:px-14'>
           <h2 className='max-w-xl font-display text-[34px] font-extrabold leading-tight tracking-[-0.02em] md:text-[44px]'>
-            Your next hook is already filmed.
+            Stop the scroll before your demo starts.
           </h2>
           <DownloadButton variant='dark'>Download all {count} free</DownloadButton>
         </div>
@@ -352,7 +352,7 @@ const FAQ: [string, string][] = [
   ],
   [
     'Are these real people?',
-    'No. Each clip is an AI remake of a reaction from a TikTok video that went viral. TikTok asks creators to label realistic AI-generated content, so turn on the AI-generated label when you post.',
+    'No. Each clip is made with AI, based on a reaction from a popular TikTok post. TikTok asks creators to label realistic AI-generated content, so turn on the AI-generated label when you post.',
   ],
   [
     'Why is there no sound?',

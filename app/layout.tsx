@@ -17,7 +17,7 @@ const body = Figtree({
 
 const title = 'ViralUGCHook: viral reaction hooks for TikTok app marketing';
 const description =
-  'Free silent reaction hooks remade from TikTok videos that already went viral. Put one before your app demo, add a trending sound, post.';
+  'Free, silent AI reaction clips for TikTok app marketing. Put one before your app demo, add a trending sound, post.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://viralugchook.com'),
