@@ -1,8 +1,22 @@
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import { CoffeeToast, COFFEE_URL } from '@/components/store/CoffeeToast';
+import { getLifetimeTierState } from '@/lib/store';
+import {
+  EARLY_PRICING_ENDS,
+  LIFETIME_TIERS,
+  SUBSCRIPTION_PLANS,
+  PACK_COMPLETE_LABEL,
+  PACK_TOTAL,
+  formatUsd,
+  getTierState,
+  packDeliveryNote,
+  isEarlyPricing,
+  planRate,
+} from '@/lib/pricing';
+import { CheckoutButton } from '@/components/store/CheckoutButton';
 import { NotificationBubble } from '@/components/store/NotificationBubble';
 import { AutoClip, ClipMarquee, type Clip } from '@/components/store/ClipGrid';
+import { Countdown } from '@/components/store/Countdown';
 import { Logo } from '@/components/store/Logo';
 
 export const revalidate = 60;
@@ -19,19 +33,22 @@ const NOTIFICATIONS = [
 
 async function getData() {
   try {
-    const videos = await prisma.video.findMany({
-      where: { access: 'LIFETIME' },
-      orderBy: { sortOrder: 'asc' },
-    });
-    return { videos };
+    const [videos, tierState] = await Promise.all([
+      prisma.video.findMany({
+        where: { access: 'LIFETIME' },
+        orderBy: { sortOrder: 'asc' },
+      }),
+      getLifetimeTierState(),
+    ]);
+    return { videos, tierState };
   } catch (e) {
     console.error('Landing data failed', e);
-    return { videos: [] };
+    return { videos: [], tierState: getTierState(0) };
   }
 }
 
 export default async function Home() {
-  const { videos } = await getData();
+  const { videos, tierState } = await getData();
   const clips: Clip[] = videos.map((v) => ({
     slug: v.slug,
     title: v.title,
@@ -39,7 +56,12 @@ export default async function Home() {
     poster: v.posterUrl,
     duration: v.duration,
   }));
+  const delivered = clips.length;
+  const count = PACK_TOTAL;
+  const note = packDeliveryNote(delivered);
   const heroClips = clips.slice(0, 3);
+  const { tier, seatsLeftInTier, nextTier } = tierState;
+  const early = isEarlyPricing();
 
   return (
     <div className='min-h-screen bg-mist text-ink'>
@@ -54,6 +76,9 @@ export default async function Home() {
             <a href='#proof' className='hover:text-ink'>
               Results
             </a>
+            <a href='#pricing' className='hover:text-ink'>
+              Pricing
+            </a>
             <a href='#faq' className='hover:text-ink'>
               FAQ
             </a>
@@ -65,12 +90,12 @@ export default async function Home() {
             >
               Sign in
             </Link>
-            <Link
-              href='/dashboard'
+            <a
+              href='#pricing'
               className='hidden h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-black hover:bg-white/85 sm:inline-flex'
             >
-              Download free
-            </Link>
+              Get the clips
+            </a>
           </div>
         </nav>
       </header>
@@ -87,12 +112,14 @@ export default async function Home() {
             Your first two seconds aren&apos;t.
           </h1>
           <p className='mt-5 max-w-[38rem] text-lg leading-relaxed text-slate'>
-            Silent reaction clips, made with AI from reactions that
-            took off on TikTok. Free to download. Put one in front of your app
-            demo, add a trending sound, and post.
+            {count} silent reaction clips, made with AI from reactions that
+            took off on TikTok{note ? `: ${delivered} ready today, the rest by ${PACK_COMPLETE_LABEL}` : ''}. Put one in front of your app demo, add a
+            trending sound, and post.
           </p>
           <div className='mt-7 flex flex-col items-center gap-4 sm:flex-row sm:items-start'>
-            <DownloadButton>Download free</DownloadButton>
+            <CheckoutButton plan='lifetime' note={note}>
+              Get {count} clips for {formatUsd(tier.price)}
+            </CheckoutButton>
             <a
               href='#clips'
               className='text-[15px] font-semibold text-ink underline decoration-white/30 underline-offset-4 hover:decoration-white sm:inline-flex sm:h-13 sm:items-center'
@@ -100,7 +127,11 @@ export default async function Home() {
               Watch the previews
             </a>
           </div>
-          <p className='mt-5 text-[15px] text-slate'>Sign in with Google to download the clean files.</p>
+          <SeatLine
+            seatsLeft={seatsLeftInTier}
+            tierSeats={tier.seats}
+            nextPrice={nextTier?.price}
+          />
         </div>
 
         <HeroFeed clips={heroClips} />
@@ -205,15 +236,18 @@ export default async function Home() {
         <div className='mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 md:flex-row md:items-end'>
           <div>
             <h2 className='font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
-              Every clip in the pack
+              {note ? `The first ${delivered} clips` : 'Every clip in the pack'}
             </h2>
             <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
+              {note && `${count - delivered} more join the pack by ${PACK_COMPLETE_LABEL}, at no extra cost. `}
               Watermarked here, clean in your dashboard. Each download is a
               full-resolution vertical MP4 with the audio stripped, ready for
               whatever sound is trending.
             </p>
           </div>
-          <DownloadButton variant='light'>Download free</DownloadButton>
+          <CheckoutButton plan='lifetime' variant='dark' note={note}>
+            Unlock all {count} for {formatUsd(tier.price)}
+          </CheckoutButton>
         </div>
         <div className='mt-12'>
           {clips.length > 0 ? (
@@ -223,6 +257,174 @@ export default async function Home() {
               Previews are uploading. Check back in a few minutes.
             </p>
           )}
+        </div>
+      </section>
+
+      {/* Pricing */}
+      <section id='pricing' className='bg-paper'>
+        <div className='mx-auto max-w-6xl px-5 py-24'>
+          <h2 className='max-w-2xl font-display text-[34px] font-bold leading-tight tracking-[-0.02em] md:text-[42px]'>
+            Early buyers get the lowest price
+          </h2>
+          <p className='mt-4 max-w-2xl text-lg leading-relaxed text-slate'>
+            The price goes up as spots sell, and it never goes back down.
+            Whoever buys early pays the least.
+          </p>
+
+          <ol className='mt-12 grid items-stretch gap-5 md:grid-cols-3'>
+            {LIFETIME_TIERS.map((t, i) => {
+              const status = i < tierState.tierIndex ? 'sold' : i === tierState.tierIndex ? 'live' : 'next';
+              const startsAfter = LIFETIME_TIERS.slice(0, i).reduce((n, x) => n + (x.seats ?? 0), 0);
+              const prev = LIFETIME_TIERS[i - 1];
+              const live = status === 'live';
+              return (
+                <li
+                  key={t.id}
+                  aria-current={live ? 'true' : undefined}
+                  className={
+                    live
+                      ? 'relative flex flex-col rounded-2xl bg-white p-7 text-black shadow-[0_30px_80px_-30px_rgba(254,44,85,0.45)]'
+                      : 'relative flex flex-col rounded-2xl border border-line p-7 opacity-45'
+                  }
+                >
+                  <div className='flex items-center justify-between gap-3'>
+                    <span className='text-[15px] font-semibold'>{tierLabel(i, t.seats)}</span>
+                    {live && (
+                      <span className='rounded-full bg-alert px-3 py-1 text-xs font-semibold text-white'>Current price</span>
+                    )}
+                    {status === 'sold' && <span className='text-xs font-semibold'>Sold out</span>}
+                  </div>
+
+                  <p
+                    className={`mt-5 font-display text-[52px] font-extrabold leading-none tracking-tight ${
+                      status === 'sold' ? 'line-through' : ''
+                    }`}
+                  >
+                    {formatUsd(t.price)}
+                  </p>
+
+                  {live && t.seats !== null && seatsLeftInTier !== null ? (
+                    <div className='mt-5'>
+                      <div className='h-2 overflow-hidden rounded-full bg-black/10'>
+                        <div
+                          className='h-full rounded-full bg-alert'
+                          style={{ width: `${((t.seats - seatsLeftInTier) / t.seats) * 100}%` }}
+                        />
+                      </div>
+                      <p className='mt-2 text-sm text-black/60'>
+                        {seatsLeftInTier} of {t.seats} spots left at this price
+                      </p>
+                    </div>
+                  ) : live ? (
+                    <p className='mt-5 text-sm text-black/60'>Final price</p>
+                  ) : (
+                    <p className='mt-5 text-sm'>
+                      {status === 'sold'
+                        ? 'Sold out'
+                        : `Goes up ${formatUsd(Number((t.price - (prev?.price ?? 0)).toFixed(2)))} after ${startsAfter} sales`}
+                    </p>
+                  )}
+
+                  <ul className={`mt-7 space-y-3 text-[15px] ${live ? 'text-black/80' : ''}`}>
+                    {[
+                      `All ${count} reaction hooks, clean and watermark-free`,
+                      'Full-quality vertical MP4, no sound',
+                      'Use on all your own apps and accounts',
+                      'Download any time, no subscription',
+                    ].map((f) => (
+                      <li key={f} className='flex gap-3'>
+                        <Check /> {f}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {live ? (
+                    <>
+                      <CheckoutButton plan='lifetime' className='mt-auto pt-8 [&_p]:text-black/60' note={note}>
+                        Get {count} clips for {formatUsd(t.price)}
+                      </CheckoutButton>
+                      <p className='mt-3 text-center text-xs text-black/55'>
+                        Instant access to every clip. All sales are final, no refunds.
+                      </p>
+                    </>
+                  ) : (
+                    <p className='mt-auto pt-8 text-center text-sm font-medium'>
+                      {status === 'sold' ? 'This price is gone' : 'Not available yet'}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          {/* Monthly plans */}
+          <div className='mt-24'>
+            <div className='flex flex-col justify-between gap-4 md:flex-row md:items-end'>
+              <div>
+                <h3 className='font-display text-[28px] font-bold tracking-[-0.02em] md:text-[34px]'>
+                  Want fresh hooks every month?
+                </h3>
+                <p className='mt-3 max-w-xl text-lg leading-relaxed text-slate'>
+                  Trends burn out fast. With a monthly plan, I remake the newest
+                  viral reactions and add them to your library every week. Monthly
+                  plans also include the full lifetime pack.
+                </p>
+              </div>
+              {early && (
+                <p className='inline-flex self-start rounded-full bg-alert/15 px-4 py-2 text-sm font-semibold text-alert md:self-auto'>
+                  <Countdown until={EARLY_PRICING_ENDS.toISOString()} />
+                </p>
+              )}
+            </div>
+
+            <div className='mt-10 grid gap-6 md:grid-cols-2'>
+              {(['PRO', 'ULTRA'] as const).map((key) => {
+                const p = SUBSCRIPTION_PLANS[key];
+                return (
+                  <div
+                    key={key}
+                    className='flex flex-col rounded-2xl border border-line bg-black p-8'
+                  >
+                    <h4 className='font-display text-xl font-bold'>
+                      {p.hooksPerMonth} new hooks a month
+                    </h4>
+                    <p className='mt-1 text-sm text-slate'>{planRate(p)}</p>
+                    <p className='mt-5 flex items-baseline gap-3'>
+                      <span className='font-display text-5xl font-extrabold tracking-tight'>
+                        ${p.price}
+                      </span>
+                      {early && (
+                        <span className='text-xl text-slate line-through'>
+                          ${p.regularPrice}
+                        </span>
+                      )}
+                      <span className='text-slate'>/ month</span>
+                    </p>
+                    <ul className='mt-7 space-y-3 text-[15px]'>
+                      {[
+                        `${p.hooksPerMonth} new trending hooks a month (${p.hooksPerWeek} every week)`,
+                        `All ${count} clips from the lifetime pack`,
+                        'Clean, watermark-free downloads',
+                        'Cancel any time from your account',
+                      ].map((f) => (
+                        <li key={f} className='flex gap-3'>
+                          <Check /> {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <CheckoutButton
+                      plan={key === 'PRO' ? 'pro' : 'ultra'}
+                      variant={key === 'ULTRA' ? 'dark' : 'outline'}
+                      className='mt-auto pt-8'
+                    >
+                      Get {p.hooksPerMonth}/month for ${p.price}
+                    </CheckoutButton>
+                    <p className='mt-3 text-center text-sm text-slate'>Cancel any time. No refunds on billed periods.</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -255,7 +457,11 @@ export default async function Home() {
           <h2 className='max-w-xl font-display text-[34px] font-extrabold leading-tight tracking-[-0.02em] md:text-[44px]'>
             Stop the scroll before your demo starts.
           </h2>
-          <DownloadButton variant='dark'>Download free</DownloadButton>
+          <div className='[&_p]:text-white/80'>
+            <CheckoutButton plan='lifetime' variant='dark' note={note}>
+              Get {count} clips for {formatUsd(tier.price)}
+            </CheckoutButton>
+          </div>
         </div>
       </section>
 
@@ -272,36 +478,38 @@ export default async function Home() {
             <Link href='/login' className='hover:text-ink'>
               Sign in
             </Link>
-            <a href={COFFEE_URL} target='_blank' rel='noopener noreferrer' className='hover:text-ink'>
-              Buy me a coffee
-            </a>
           </div>
         </div>
       </footer>
-      <CoffeeToast trigger='delay' delayMs={20000} />
     </div>
   );
 }
 
-function DownloadButton({
-  children,
-  variant = 'primary',
+function start(i: number) {
+  return LIFETIME_TIERS.slice(0, i).reduce((n, t) => n + (t.seats ?? 0), 0) + 1;
+}
+
+function tierLabel(i: number, seats: number | null) {
+  if (seats === null) return 'Standard price';
+  return i === 0 ? `Spots 1–${seats}` : `Spots ${start(i)}–${start(i) + seats - 1}`;
+}
+
+function SeatLine({
+  seatsLeft,
+  tierSeats,
+  nextPrice,
 }: {
-  children: React.ReactNode;
-  variant?: 'primary' | 'light' | 'dark';
+  seatsLeft: number | null;
+  tierSeats: number | null;
+  nextPrice?: number;
 }) {
-  const styles = {
-    primary: 'bg-alert text-white hover:bg-alert-deep',
-    light: 'bg-white text-black hover:bg-white/85',
-    dark: 'bg-black text-white hover:bg-black/80',
-  }[variant];
+  if (seatsLeft === null || tierSeats === null) return null;
   return (
-    <Link
-      href='/dashboard'
-      className={`inline-flex h-13 items-center justify-center rounded-full px-7 text-[15px] font-semibold transition-colors ${styles}`}
-    >
-      {children}
-    </Link>
+    <p className='mt-5 flex items-center justify-center gap-2 text-[15px] text-slate'>
+      <span aria-hidden className='h-2 w-2 rounded-full bg-alert' />
+      {seatsLeft} of {tierSeats} spots left at this price
+      {nextPrice ? `, then ${formatUsd(nextPrice)}` : ''}
+    </p>
   );
 }
 
@@ -340,14 +548,33 @@ function HeroFeed({ clips }: { clips: Clip[] }) {
   );
 }
 
+function Check() {
+  return (
+    <svg
+      aria-hidden
+      className='mt-1 h-4 w-4 shrink-0 text-alert'
+      viewBox='0 0 16 16'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2.4'
+    >
+      <path
+        d='M3 8.5 6.5 12 13 4.5'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </svg>
+  );
+}
+
 const FAQ: [string, string][] = [
   [
-    'Is it really free?',
-    'Yes. Sign in with Google and download any clip from your dashboard, in full quality and without the watermark.',
+    'What exactly do I get?',
+    'Short vertical reaction clips (about 3–10 seconds each) that you put at the start of your TikTok or Reels posts, right before you show your app. After paying you download the clean, full-quality MP4s from your dashboard.',
   ],
   [
-    'What exactly do I get?',
-    'Short vertical reaction clips (about 1–10 seconds each) that you put at the start of your TikTok or Reels posts, right before you show your app. You download the clean, full-quality MP4s from your dashboard.',
+    `When do I get all ${PACK_TOTAL}?`,
+    `Half the pack is ready to download the moment you pay. The rest is added to your dashboard by ${PACK_COMPLETE_LABEL}, automatically and at no extra cost.`,
   ],
   [
     'Are these real people?',
@@ -360,5 +587,23 @@ const FAQ: [string, string][] = [
   [
     'Can I use them for more than one app?',
     'Yes, use them in as many of your own posts, apps and accounts as you like. You can’t resell or share the clip files themselves.',
+  ],
+  [
+    'Does the lifetime price really go up?',
+    `Yes. The first ${LIFETIME_TIERS[0].seats} buyers pay ${formatUsd(
+      LIFETIME_TIERS[0].price
+    )}, the next ${LIFETIME_TIERS[1].seats} pay ${formatUsd(
+      LIFETIME_TIERS[1].price
+    )}, and everyone after pays ${formatUsd(
+      LIFETIME_TIERS[2].price
+    )}. The spot counter on this page is live.`,
+  ],
+  [
+    'Can I get a refund?',
+    'No. It’s a digital product: the moment you pay, every clip is unlocked and ready to download, so all sales are final. Monthly plans can be cancelled any time to stop the next charge, but the current period isn’t refunded. If something went wrong with a payment, like a double charge, email us and we’ll sort it out.',
+  ],
+  [
+    'How do the monthly plans work?',
+    'You pay monthly: $10 for 80 new hooks a month (20 a week) or $20 for 400 a month (100 a week). New hooks remade from currently trending reactions land in your library every week, and you also get every clip in the lifetime pack. Cancel from your account and you keep access until the end of the billing month.',
   ],
 ];

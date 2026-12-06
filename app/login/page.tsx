@@ -2,10 +2,20 @@
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { Logo } from '@/components/store/Logo';
 
+const PLAN_COPY: Record<string, string> = {
+  lifetime: 'Sign in, then you’ll go straight to checkout for the lifetime pack.',
+  pro: 'Sign in, then you’ll go straight to checkout for the monthly plan (80 new hooks a month).',
+  ultra: 'Sign in, then you’ll go straight to checkout for the monthly plan (400 new hooks a month).',
+};
+
 function LoginInner() {
+  const params = useSearchParams();
+  const plan = params.get('plan');
+  const validPlan = plan && plan in PLAN_COPY ? plan : null;
   const [loading, setLoading] = useState(false);
 
   return (
@@ -17,7 +27,7 @@ function LoginInner() {
         <div className='w-full max-w-sm rounded-2xl border border-line bg-paper p-8'>
           <h1 className='font-display text-3xl font-bold tracking-tight'>Sign in to ViralUGCHook</h1>
           <p className='mt-3 text-[15px] leading-relaxed text-slate'>
-            Sign in to download every clip for free, clean and in full quality.
+            {validPlan ? PLAN_COPY[validPlan] : 'Your downloads and plan live in your account.'}
           </p>
           <button
             type='button'
@@ -26,7 +36,7 @@ function LoginInner() {
               setLoading(true);
               await authClient.signIn.social({
                 provider: 'google',
-                callbackURL: '/dashboard',
+                callbackURL: validPlan ? `/dashboard?checkout=${validPlan}` : '/dashboard',
               });
             }}
             className='mt-8 flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-line bg-paper text-[15px] font-semibold hover:border-white/40 disabled:opacity-60'

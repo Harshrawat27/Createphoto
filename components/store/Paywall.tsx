@@ -6,7 +6,7 @@ import { CheckoutButton } from '@/components/store/CheckoutButton';
 export type PaywallData = {
   lifetime: {
     price: string; // "$4.99"
-    tierLabel: string; // "First 10 buyers"
+    tierLabel: string; // e.g. "Spots 1–10"
     seatsLeft: number | null;
     seats: number | null;
     nextPrice: string | null; // "$7.99"
@@ -89,7 +89,7 @@ export function Paywall({ data, children }: { data: PaywallData; children: React
                   <span className='rounded-full bg-alert px-3 py-1 text-xs font-semibold text-white'>Best value</span>
                 </div>
                 <p className='mt-4 font-display text-5xl font-extrabold tracking-tight'>{lifetime.price}</p>
-                <p className='mt-1 text-sm text-black/60'>One payment, keep forever</p>
+                <p className='mt-1 text-sm text-black/60'>No subscription, yours to keep</p>
                 {lifetime.seats !== null && lifetime.seatsLeft !== null && (
                   <div className='mt-4'>
                     <div className='h-2 overflow-hidden rounded-full bg-black/10'>

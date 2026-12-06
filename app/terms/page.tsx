@@ -7,14 +7,14 @@ export default function TermsPage() {
   return (
     <LegalPage
       title='Terms of Service'
-      updated='December 5, 2026'
+      updated='December 4, 2026'
       sections={[
         {
           heading: 'What ViralUGCHook is',
           body: (
             <p>
               ViralUGCHook sells a library of short, silent, AI-generated reaction video clips for use in social media
-              marketing, free to download after signing in. By creating an account or downloading, you agree to these terms.
+              marketing. By creating an account or buying, you agree to these terms.
             </p>
           ),
         },
@@ -23,7 +23,7 @@ export default function TermsPage() {
           body: (
             <>
               <p>
-                When you download clips, you get a non-exclusive license to use the clips you
+                When you buy the lifetime pack or a monthly plan, you get a non-exclusive license to use the clips you
                 can access in your own videos, ads and posts, for your own products, apps and accounts, including
                 commercial use.
               </p>
@@ -42,6 +42,40 @@ export default function TermsPage() {
               the platforms you post on, including labelling AI-generated content where required, and for not
               presenting a clip as a real person’s genuine testimonial or endorsement.
             </p>
+          ),
+        },
+        {
+          heading: 'Payments and plans',
+          body: (
+            <>
+              <p>
+                Payments are processed by Dodo Payments, which acts as merchant of record. The lifetime pack is a
+                one-time payment. Monthly plans renew every month until you cancel; after cancelling, you keep access until
+                the end of the paid period.
+              </p>
+              <p>Lifetime pack prices rise as spots sell. A price you paid is never changed afterwards.</p>
+            </>
+          ),
+        },
+        {
+          heading: 'No refunds',
+          body: (
+            <>
+              <p>
+                ViralUGCHook is a digital product. As soon as your payment goes through, you get instant access to every
+                clip and can download them all. Because of that, all sales are final and we don’t offer refunds on the
+                lifetime pack or on monthly plans, including partly used billing periods.
+              </p>
+              <p>
+                By completing a purchase you ask for immediate access to the clips and agree that you lose any right to
+                cancel or withdraw from the purchase once access is given.
+              </p>
+              <p>
+                You can cancel a monthly plan at any time to stop future charges; you keep access until the end of the
+                period you paid for. If you were charged twice by mistake, or can’t access what you paid for, email us
+                and we’ll fix it. Nothing here limits rights you have under the law that can’t be waived.
+              </p>
+            </>
           ),
         },
         {
